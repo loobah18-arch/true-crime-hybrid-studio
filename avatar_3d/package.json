@@ -1,0 +1,9 @@
+{
+  "name": "true-crime-hybrid-avatars",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "playwright": "^1.51.0",
+    "three": "0.172.0"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "title": "Scott v. Harris (2001-2007) — True Crime Hybrid 60s Preview",
+  "case_tag": "SCOTUS 550 U.S. 372 // COWETA COUNTY, GA",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "voice": "am_michael",
+  "photos": [
+    {
+      "id": "coweta",
+      "file": "File:Coweta County Courthouse.jpg",
+      "caption": "Coweta County Courthouse — Newnan, Georgia (CC BY 2.0)"
+    },
+    {
+      "id": "gsp",
+      "file": "File:Georgia State Patrol Dodge Charger.jpg",
+      "caption": "Georgia State Patrol Cruiser (CC BY 2.0)"
+    },
+    {
+      "id": "scotus",
+      "file": "File:US Supreme Court - corrected.jpg",
+      "caption": "U.S. Supreme Court Building (CC BY-SA 3.0)"
+    },
+    {
+      "id": "scalia",
+      "file": "File:Antonin Scalia Official SCOTUS Portrait.jpg",
+      "caption": "Justice Antonin Scalia — Majority Opinion Author (Public domain)"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "setup_photos",
+      "engine": "doc_photo",
+      "min_dur": 9.8,
+      "radio": "DISPATCH // SPEEDING STOP — 73 IN A 55",
+      "location": "COWETA COUNTY, GEORGIA — MARCH 2001",
+      "cam": "CASE ARCHIVE 01",
+      "speed_range": [73, 73],
+      "text": "March 2001, Coweta County, Georgia. A deputy clocked a car doing 73 in a 55 zone—and sparked a chase that reached the U.S. Supreme Court."
+    },
+    {
+      "id": "avatar_stop",
+      "engine": "avatar_3d",
+      "min_dur": 10.0,
+      "radio": "DEPUTY SCOTT // VEHICLE REFUSING TO STOP",
+      "location": "TWO-LANE GEORGIA HIGHWAY — NIGHT",
+      "cam": "3D RECON 01",
+      "speed_range": [0, 62],
+      "text": "Deputy Timothy Scott lit up his cruiser. Instead of pulling over, driver Victor Harris hit the gas and bolted down dark two-lane Georgia roads."
+    },
+    {
+      "id": "cpp_chase",
+      "engine": "cpp_chase",
+      "min_dur": 11.2,
+      "radio": "PURSUIT // 85+ MPH — ONCOMING TRAFFIC",
+      "location": "COWETA COUNTY BACK ROADS — 6 MIN",
+      "cam": "DASHCAM RECON",
+      "speed_range": [68, 92],
+      "text": "For six intense minutes and nearly ten miles, the pursuit tore past 85 miles an hour—weaving around oncoming traffic in the dark."
+    },
+    {
+      "id": "cpp_pit",
+      "engine": "cpp_chase",
+      "min_dur": 10.0,
+      "radio": "DEPUTY SCOTT // PUSH-BUMPER CONTACT",
+      "location": "HIGHWAY EMBANKMENT — MILE 10",
+      "cam": "REAR CHASE CAM",
+      "speed_range": [86, 0],
+      "text": "To stop the danger to bystanders, Deputy Scott bumped the rear of the fleeing car—sending it spinning off the road and ending the chase."
+    },
+    {
+      "id": "scotus_photos",
+      "engine": "doc_photo",
+      "min_dur": 10.0,
+      "radio": "SUPREME COURT // 550 U.S. 372 (2007)",
+      "location": "WASHINGTON, D.C. — APRIL 30, 2007",
+      "cam": "EVIDENCE PLATE",
+      "speed_range": [0, 0],
+      "text": "Six years later, the dashcam video played before the U.S. Supreme Court. In an eight-to-one ruling, the justices called the maneuver lawful."
+    },
+    {
+      "id": "avatar_recap",
+      "engine": "avatar_3d",
+      "min_dur": 9.8,
+      "radio": "VERDICT // QUALIFIED IMMUNITY GRANTED",
+      "location": "LANDMARK PURSUIT PRECEDENT",
+      "cam": "3D BRIEFING",
+      "speed_range": [0, 0],
+      "text": "That single pursuit reshaped how police across America handle high-speed chases. Watch the full breakdown next—and subscribe for more real cases."
+    }
+  ]
+}

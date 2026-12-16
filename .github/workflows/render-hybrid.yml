@@ -1,0 +1,180 @@
+name: Render True Crime Hybrid Preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install audio dependencies
+        run: python -m pip install numpy soundfile imageio-ffmpeg kokoro-onnx
+      - name: Generate free Kokoro narration + police radio/chase foley
+        run: python scripts/generate_audio.py .
+      - name: Upload shared audio and timeline
+        uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-audio
+          path: build/
+          retention-days: 1
+          if-no-files-found: error
+
+  doc_photo_scenes:
+    needs: audio
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python imaging dependencies
+        run: python -m pip install numpy Pillow imageio-ffmpeg
+      - name: Download shared audio
+        uses: actions/download-artifact@v4
+        with:
+          name: hybrid-audio
+          path: build/
+      - name: Fetch verified Wikimedia Commons public-domain/CC photos
+        run: node doc_photos/fetch_photos.mjs .
+      - name: Render real-photo documentary scenes (Scenes 1 & 5)
+        run: |
+          python doc_photos/render_doc_scenes.py .
+          cp build/photos/credits.md build/segs/credits.md 2>/dev/null || true
+      - name: Upload doc photo segments and credits
+        uses: actions/upload-artifact@v4
+        with:
+          name: segs-doc
+          path: build/segs/
+          retention-days: 1
+          if-no-files-found: error
+
+  cpp_chase_scenes:
+    needs: audio
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install imageio-ffmpeg
+        run: python -m pip install imageio-ffmpeg
+      - name: Download shared audio
+        uses: actions/download-artifact@v4
+        with:
+          name: hybrid-audio
+          path: build/
+      - name: Compile and render pure C++17 wet-road chase + PIT scenes (Scenes 3 & 4)
+        run: |
+          mkdir -p build/segs
+          g++ -O3 -fopenmp -std=c++17 chase_cpp/chase.cpp -o chase_cpp/chase -lm
+          read -r CHASE_F PIT_F FPS <<< $(python -c '
+          import json
+          tl = json.load(open("build/timeline.json"))
+          sc = {s["id"]: s["frames"] for s in tl["scenes"]}
+          print(sc["cpp_chase"], sc["cpp_pit"], tl["fps"])
+          ')
+          echo "Rendering cpp_chase=$CHASE_F frames + cpp_pit=$PIT_F frames @ ${FPS}fps"
+          FFMPEG=$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+          ./chase_cpp/chase "$CHASE_F" "$PIT_F" "$FPS" | \
+            "$FFMPEG" -hide_banner -loglevel error -y \
+              -f rawvideo -pix_fmt rgb24 -s 1280x720 -r "$FPS" -i - \
+              -c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p build/segs/chase_both.mp4
+          "$FFMPEG" -hide_banner -loglevel error -y -i build/segs/chase_both.mp4 \
+            -vf "select=lt(n\,$CHASE_F),setpts=PTS-STARTPTS" -frames:v "$CHASE_F" \
+            -c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p build/segs/cpp_chase.mp4
+          "$FFMPEG" -hide_banner -loglevel error -y -i build/segs/chase_both.mp4 \
+            -vf "select=gte(n\,$CHASE_F),setpts=PTS-STARTPTS" -frames:v "$PIT_F" \
+            -c:v libx264 -preset fast -crf 19 -pix_fmt yuv420p build/segs/cpp_pit.mp4
+          rm -f build/segs/chase_both.mp4
+          ls -lh build/segs/
+      - name: Upload C++ chase segments
+        uses: actions/upload-artifact@v4
+        with:
+          name: segs-cpp
+          path: build/segs/cpp_*.mp4
+          retention-days: 1
+          if-no-files-found: error
+
+  avatar_3d_scenes:
+    needs: audio
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install imageio-ffmpeg
+        run: python -m pip install imageio-ffmpeg
+      - name: Download shared audio
+        uses: actions/download-artifact@v4
+        with:
+          name: hybrid-audio
+          path: build/
+      - name: Install Playwright + Three.js
+        working-directory: avatar_3d
+        run: |
+          npm install
+          npx playwright install chromium
+      - name: Render Rocketbox 3D avatar scenes (Scenes 2 & 6)
+        run: |
+          export FFMPEG=$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+          node avatar_3d/render_avatars.mjs .
+          ls -lh build/segs/
+      - name: Upload 3D avatar segments
+        uses: actions/upload-artifact@v4
+        with:
+          name: segs-avatar
+          path: build/segs/avatar_*.mp4
+          retention-days: 1
+          if-no-files-found: error
+
+  assemble:
+    needs: [audio, doc_photo_scenes, cpp_chase_scenes, avatar_3d_scenes]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install assemble dependencies
+        run: python -m pip install Pillow imageio-ffmpeg
+      - name: Download shared audio
+        uses: actions/download-artifact@v4
+        with:
+          name: hybrid-audio
+          path: build/
+      - name: Download all scene segments
+        uses: actions/download-artifact@v4
+        with:
+          pattern: segs-*
+          merge-multiple: true
+          path: build/segs/
+      - name: Assemble 16:9 hybrid preview + 9:16 Short teaser
+        run: |
+          ls -lh build/segs/
+          python scripts/assemble.py .
+          cp build/segs/credits.md out/credits.md 2>/dev/null || true
+          ls -lh out/
+      - name: Upload final hybrid preview and Short teaser
+        uses: actions/upload-artifact@v4
+        with:
+          name: true-crime-hybrid-output
+          path: out/
+          retention-days: 14
+          if-no-files-found: error

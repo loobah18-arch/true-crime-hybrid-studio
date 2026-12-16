@@ -1,0 +1,184 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>html,body,canvas{margin:0;padding:0;width:1280px;height:720px;overflow:hidden;background:#0d1320;}</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/three/build/three.module.js",
+    "three/addons/": "/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="gl" width="1280" height="720"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const W = 1280, H = 720;
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#101726');
+scene.fog = new THREE.FogExp2('#101726', 0.032);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 80);
+
+// Lights + police red/blue bounce
+scene.add(new THREE.HemisphereLight('#bfd6f6', '#202632', 0.85));
+const key = new THREE.DirectionalLight('#ffe4bc', 1.35);
+key.position.set(6, 9, 5);
+scene.add(key);
+const redL = new THREE.PointLight('#ff2b3a', 14, 18); redL.position.set(-2.5, 2.2, 2.2); scene.add(redL);
+const blueL = new THREE.PointLight('#2b8aff', 14, 18); blueL.position.set(2.5, 2.2, 2.2); scene.add(blueL);
+
+// Ground + Georgia highway stripe
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: '#1b2029', roughness: 0.72 }));
+ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const road = new THREE.Mesh(new THREE.PlaneGeometry(12, 80), new THREE.MeshStandardMaterial({ color: '#262d38', roughness: 0.55 }));
+road.rotation.x = -Math.PI / 2; road.position.y = 0.01; scene.add(road);
+for (let z = -20; z <= 28; z += 6) {
+  const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 2.8), new THREE.MeshBasicMaterial({ color: '#e8c448' }));
+  dash.rotation.x = -Math.PI / 2; dash.position.set(0, 0.02, z); scene.add(dash);
+}
+
+// Style 2 exact car models & colours!
+function makeCar(color, police) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.72, 4.3), new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.25 }));
+  body.position.y = 0.62; g.add(body);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.56, 2.2), new THREE.MeshStandardMaterial({ color: police ? '#e8edf5' : color, roughness: 0.32 }));
+  cab.position.set(0, 1.24, 0.12); g.add(cab);
+  const win = new THREE.Mesh(new THREE.BoxGeometry(1.69, 0.36, 1.88), new THREE.MeshStandardMaterial({ color: '#1a2638', roughness: 0.15, metalness: 0.5 }));
+  win.position.set(0, 1.26, 0.12); g.add(win);
+  for (const [x, z] of [[-1.02, 1.3], [1.02, 1.3], [-1.02, -1.3], [1.02, -1.3]]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.28, 12), new THREE.MeshStandardMaterial({ color: '#161922', roughness: 0.85 }));
+    w.rotation.z = Math.PI / 2; w.position.set(x, 0.36, z); g.add(w);
+  }
+  for (const x of [-0.66, 0.66]) {
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), new THREE.MeshBasicMaterial({ color: '#ff2b2b' }));
+    tl.position.set(x, 0.68, -2.16); g.add(tl);
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.08), new THREE.MeshBasicMaterial({ color: '#fff3cf' }));
+    hl.position.set(x, 0.64, 2.16); g.add(hl);
+  }
+  let barR = null, barB = null;
+  if (police) {
+    barR = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 0.28), new THREE.MeshBasicMaterial({ color: '#ff2838' }));
+    barR.position.set(-0.36, 1.62, 0.1); g.add(barR);
+    barB = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 0.28), new THREE.MeshBasicMaterial({ color: '#2b8aff' }));
+    barB.position.set(0.36, 1.62, 0.1); g.add(barB);
+  }
+  return { g, barR, barB };
+}
+
+const cruiser = makeCar('#1f2c42', true);
+cruiser.g.position.set(-1.6, 0, -2.6);
+scene.add(cruiser.g);
+
+const suspectCar = makeCar('#c2cbd9', false);
+suspectCar.g.position.set(1.3, 0, 5.2);
+scene.add(suspectCar.g);
+
+// Briefing backdrop wall (hidden during stop, shown during recap)
+const wall = new THREE.Mesh(new THREE.BoxGeometry(16, 5.5, 0.4), new THREE.MeshStandardMaterial({ color: '#243044', roughness: 0.85 }));
+wall.position.set(0, 2.75, 4.5); scene.add(wall);
+const desk = new THREE.Mesh(new THREE.BoxGeometry(6.2, 1.1, 1.0), new THREE.MeshStandardMaterial({ color: '#5c4632', roughness: 0.72 }));
+desk.position.set(0, 0.55, 1.4); scene.add(desk);
+
+// Load Microsoft Rocketbox GLB avatars!
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+let copAvatar = null, drvAvatar = null;
+let copMixer = null, drvMixer = null;
+
+function fixMat(root) {
+  root.traverse((o) => {
+    if (o.isMesh) {
+      o.frustumCulled = false;
+      if (o.material) { o.material.needsUpdate = true; }
+    }
+  });
+}
+
+window.loadAvatars = async (manifest) => {
+  const copUrl = manifest.avatars['Security_Male_01'];
+  const drvUrl = manifest.avatars['Business_Male_03'];
+  const [copG, drvG] = await Promise.all([loader.loadAsync(copUrl), loader.loadAsync(drvUrl)]);
+  copAvatar = copG.scene; fixMat(copAvatar); scene.add(copAvatar);
+  drvAvatar = drvG.scene; fixMat(drvAvatar); scene.add(drvAvatar);
+  if (manifest.maleAnim) {
+    try {
+      const animG = await loader.loadAsync(manifest.maleAnim);
+      const clip = animG.animations[0];
+      if (clip) {
+        copMixer = new THREE.AnimationMixer(copAvatar); copMixer.clipAction(clip).play();
+        drvMixer = new THREE.AnimationMixer(drvAvatar); drvMixer.clipAction(clip).play();
+      }
+    } catch (e) { console.warn('anim skip', e); }
+  }
+  window.READY = true;
+};
+
+window.setFrame = (mode, u, t) => {
+  const siren = Math.sin(t * 14);
+  if (cruiser.barR) cruiser.barR.material.color.set(siren > 0 ? '#ff2838' : '#421319');
+  if (cruiser.barB) cruiser.barB.material.color.set(siren <= 0 ? '#2b8aff' : '#122244');
+  redL.intensity = siren > 0 ? 18 : 2;
+  blueL.intensity = siren <= 0 ? 18 : 2;
+
+  if (mode === 'avatar_stop') {
+    wall.visible = false; desk.visible = false;
+    cruiser.g.visible = true; suspectCar.g.visible = true;
+    const bolt = Math.max(0, (u - 0.36) / 0.64);
+    const boltE = bolt * bolt * (3 - 2 * bolt);
+    cruiser.g.position.set(-1.3, 0, -2.5);
+    cruiser.g.rotation.set(0, 0.14, 0);
+    suspectCar.g.position.set(1.2 + boltE * 0.6, 0, 5.2 + boltE * 18.0);
+    suspectCar.g.rotation.set(0, boltE * 0.08, 0);
+
+    copAvatar.position.set(-3.0, 0, -0.3 + Math.min(1, u * 1.4) * 0.6);
+    copAvatar.rotation.y = Math.PI * 0.32;
+    drvAvatar.position.set(1.2, 0, 5.4);
+    drvAvatar.visible = u < 0.38;
+    drvAvatar.rotation.y = Math.PI;
+
+    camera.position.set(-4.8 + u * 2.2, 2.05, -5.8);
+    camera.lookAt(-0.4, 1.25, 2.8 + boltE * 6.0);
+  } else {
+    // avatar_recap: dramatic briefing set with both Rocketbox 3D avatars + cruiser edge
+    wall.visible = true; desk.visible = true;
+    cruiser.g.visible = true; suspectCar.g.visible = false;
+    cruiser.g.position.set(5.4, 0, 2.6);
+    cruiser.g.rotation.set(0, -0.55, 0);
+
+    copAvatar.position.set(-1.45, 0, 2.3);
+    copAvatar.rotation.y = Math.PI + 0.18;
+    drvAvatar.visible = true;
+    drvAvatar.position.set(1.45, 0, 2.3);
+    drvAvatar.rotation.y = Math.PI - 0.18;
+
+    const ang = u * 0.8 - 0.4;
+    camera.position.set(Math.sin(ang) * 4.2, 2.05, -3.9);
+    camera.lookAt(0, 1.32, 2.3);
+  }
+
+  if (copMixer) copMixer.setTime((t * 0.85) % 4.0);
+  if (drvMixer) drvMixer.setTime(((t + 1.3) * 0.72) % 4.0);
+  renderer.render(scene, camera);
+};
+</script>
+</body>
+</html>
