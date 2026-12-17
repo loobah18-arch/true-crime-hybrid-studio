@@ -4,6 +4,7 @@ import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { charTexture, CharSpec, CH, CW, PX, setFrame, setLook, Eyes, Mouth } from './draw';
+import { asphaltTex, grassFieldTex, woodPlankTex, marbleTex, hwySignTex, paintedNightSkyTex } from './env';
 import tl from './timeline.json';
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -191,29 +192,120 @@ const SpeedLines: React.FC<{ t: number; intensity: number }> = ({ t, intensity }
   );
 };
 
+// Painted Georgia tree (tapered bark trunk + layered multi-puff foliage, master-animated-shorts style)
+const StylizedTree: React.FC<{ pos: [number, number, number]; pine?: boolean; scale?: number }> = ({ pos, pine = false, scale = 1 }) => (
+  <group position={pos} scale={[scale, scale, scale]}>
+    <mesh position={[0, 1.5, 0]}>
+      <cylinderGeometry args={[0.18, 0.32, 3.0, 7]} />
+      <meshStandardMaterial color="#4a3829" roughness={0.92} />
+    </mesh>
+    {pine ? (
+      <>
+        <mesh position={[0, 3.2, 0]}>
+          <coneGeometry args={[1.65, 2.8, 8]} />
+          <meshStandardMaterial color="#274230" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 4.7, 0]}>
+          <coneGeometry args={[1.25, 2.5, 8]} />
+          <meshStandardMaterial color="#32553a" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 6.0, 0]}>
+          <coneGeometry args={[0.82, 2.0, 8]} />
+          <meshStandardMaterial color="#3f6946" roughness={0.82} />
+        </mesh>
+      </>
+    ) : (
+      <>
+        <mesh position={[0, 3.6, 0]}>
+          <sphereGeometry args={[1.55, 9, 8]} />
+          <meshStandardMaterial color="#314f32" roughness={0.88} />
+        </mesh>
+        <mesh position={[0.75, 4.1, 0.4]}>
+          <sphereGeometry args={[1.05, 8, 7]} />
+          <meshStandardMaterial color="#456b3f" roughness={0.85} />
+        </mesh>
+        <mesh position={[-0.7, 3.9, -0.35]}>
+          <sphereGeometry args={[1.1, 8, 7]} />
+          <meshStandardMaterial color="#28422b" roughness={0.88} />
+        </mesh>
+      </>
+    )}
+  </group>
+);
+
+// Curved streetlamp with overhanging mast arm & amber glow pool
+const StreetLamp: React.FC<{ pos: [number, number, number]; side: -1 | 1 }> = ({ pos, side }) => (
+  <group position={pos}>
+    <mesh position={[0, 3.1, 0]}>
+      <cylinderGeometry args={[0.09, 0.14, 6.2, 6]} />
+      <meshStandardMaterial color="#4c5666" roughness={0.65} metalness={0.4} />
+    </mesh>
+    <mesh position={[side * -0.95, 6.1, 0]} rotation={[0, 0, side * -0.15]}>
+      <boxGeometry args={[2.0, 0.12, 0.12]} />
+      <meshStandardMaterial color="#4c5666" roughness={0.6} metalness={0.4} />
+    </mesh>
+    <mesh position={[side * -1.85, 5.98, 0]}>
+      <sphereGeometry args={[0.28, 8, 8]} />
+      <meshBasicMaterial color="#ffdf94" />
+    </mesh>
+    {/* Warm pool cast onto wet asphalt */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[side * -2.0, 0.032, 0]}>
+      <circleGeometry args={[3.4, 18]} />
+      <meshBasicMaterial color="#ffc96e" transparent opacity={0.14} />
+    </mesh>
+  </group>
+);
+
+// Rolling Georgia horizon hills
+const HorizonHills: React.FC = () => (
+  <group>
+    {[
+      [-36, -1.5, 42, 18, 10, '#1e2c3a'],
+      [0, -2.0, 48, 22, 11, '#243546'],
+      [34, -1.2, 40, 19, 10, '#1b2836'],
+      [-20, -2.0, 56, 26, 13, '#172330'],
+      [22, -1.8, 54, 24, 12, '#1d2b3b'],
+    ].map(([x, y, z, r, h, col], i) => (
+      <mesh key={i} position={[x as number, y as number, z as number]} scale={[1.8, (h as number) / (r as number), 0.7]}>
+        <sphereGeometry args={[r as number, 14, 10]} />
+        <meshStandardMaterial color={col as string} roughness={0.98} />
+      </mesh>
+    ))}
+  </group>
+);
+
 const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; speaking: boolean }> = ({ t, frame, scId, u, speaking }) => {
   const { camera } = useThree();
   const siren = Math.sin(t * 14);
   const redCol = siren > 0 ? '#ff2b3a' : '#2b8aff';
 
-  // Camera NEVER stops moving!
+  const roadMap = useMemo(() => asphaltTex(), []);
+  const grassMap = useMemo(() => grassFieldTex(), []);
+  const woodMap = useMemo(() => woodPlankTex(), []);
+  const marbleMap = useMemo(() => marbleTex(), []);
+  const skyMap = useMemo(() => paintedNightSkyTex(), []);
+  const sign1 = useMemo(() => hwySignTex('GA HWY 16', 'SPEED LIMIT 55'), []);
+  const sign2 = useMemo(() => hwySignTex('COWETA CO.', 'MILEPOST 10'), []);
+
+  // Camera NEVER stops moving — and stays strictly clear of the cruiser taillight in Scene 3!
   let camPos: [number, number, number] = [-4.2, 2.2, -7.2];
   let camLook: [number, number, number] = [0, 1.3, 3.0];
 
   if (scId === 'avatar_stop') {
     const bolt = smooth(clamp((u - 0.36) / 0.64));
-    camPos = [lerp(-5.2, -2.6, smooth(u)), lerp(2.05, 1.85, smooth(u)), lerp(-6.2, -4.6, smooth(u))];
-    camLook = [lerp(-0.5, 0.4, bolt), 1.25, lerp(1.5, 6.2, bolt)];
+    camPos = [lerp(-5.6, -2.8, smooth(u)), lerp(2.25, 2.0, smooth(u)), lerp(-6.6, -5.0, smooth(u))];
+    camLook = [lerp(-0.4, 0.4, bolt), 1.3, lerp(1.6, 6.2, bolt)];
   } else if (scId === 'cpp_chase') {
-    camPos = [lerp(-4.0, 3.2, smooth(u)) + Math.sin(t * 2.1) * 0.25, 1.65 + Math.sin(t * 1.3) * 0.14, lerp(-6.6, -5.2, smooth(u))];
-    camLook = [Math.sin(u * Math.PI * 2.5) * 1.4, 0.95, 7.5];
+    // Raised clear high-rear tracking arc — zero clipping with cruiser!
+    camPos = [lerp(-4.6, 3.8, smooth(u)), 2.55 + Math.sin(t * 1.4) * 0.16, lerp(-7.8, -6.8, smooth(u))];
+    camLook = [Math.sin(u * Math.PI * 2.5) * 1.2, 1.0, 8.5];
   } else if (scId === 'cpp_pit') {
-    camPos = [lerp(-6.6, -3.4, smooth(u)), lerp(4.2, 3.0, smooth(u)), lerp(-5.6, -3.2, smooth(u))];
+    camPos = [lerp(-7.2, -3.9, smooth(u)), lerp(4.5, 3.1, smooth(u)), lerp(-5.8, -3.4, smooth(u))];
     camLook = [lerp(0.6, 2.2, smooth(clamp((u - 0.36) / 0.45))), 0.85, lerp(4.2, 6.4, smooth(u))];
   } else {
-    // avatar_recap — warm Supreme Court briefing studio orbit
-    camPos = [Math.sin((u - 0.5) * 1.1) * 3.8, lerp(2.05, 1.85, smooth(u)), lerp(-5.8, -4.9, smooth(u))];
-    camLook = [0, 1.28, 2.4];
+    // avatar_recap — crisp Supreme Court briefing hall framing all 3 characters clearly!
+    camPos = [Math.sin((u - 0.5) * 0.85) * 3.1, lerp(2.05, 1.9, smooth(u)), lerp(-5.8, -5.0, smooth(u))];
+    camLook = [0, 1.45, 2.0];
   }
   camera.position.set(...camPos);
   camera.lookAt(...camLook);
@@ -307,72 +399,109 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
 
   return (
     <>
-      <color attach="background" args={[scId === 'avatar_recap' ? '#172133' : '#0b101c']} />
-      <fog attach="fog" args={[scId === 'avatar_recap' ? '#172133' : '#0b101c', 18, 60]} />
-      <ambientLight intensity={scId === 'avatar_recap' ? 0.95 : 0.48} color="#a9c2e8" />
-      <directionalLight position={[10, 14, -8]} intensity={scId === 'avatar_recap' ? 1.25 : 0.72} color="#ffe4bc" />
-      <pointLight position={[0, 4.2, -2.0]} intensity={isChase || scId === 'avatar_stop' ? 18 : 6} distance={24} color={redCol} />
+      <color attach="background" args={[scId === 'avatar_recap' ? '#202838' : '#1b2c4e']} />
+      <fog attach="fog" args={[scId === 'avatar_recap' ? '#202838' : '#2a3b5c', 26, 78]} />
+      <hemisphereLight args={['#a9c6f0', '#2b382c', scId === 'avatar_recap' ? 0.95 : 0.88]} />
+      <directionalLight position={[14, 18, -10]} intensity={scId === 'avatar_recap' ? 1.45 : 1.05} color="#ffebc9" />
+      <pointLight position={[0, 4.2, -2.0]} intensity={isChase || scId === 'avatar_stop' ? 20 : 8} distance={26} color={redCol} />
 
-      {/* Ground */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 10]}>
-        <planeGeometry args={[120, 120]} />
-        <meshStandardMaterial color={scId === 'avatar_recap' ? '#232e42' : '#101518'} roughness={0.92} />
-      </mesh>
-
-      {/* Highway / Wet asphalt road */}
+      {/* Painted moonlit sky dome (outside scenes) */}
       {scId !== 'avatar_recap' && (
         <>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 16]}>
-            <planeGeometry args={[13.2, 110]} />
-            <meshStandardMaterial color="#1d222c" roughness={0.35} metalness={0.28} />
+          <mesh position={[0, 4, 28]}>
+            <sphereGeometry args={[72, 24, 16]} />
+            <meshBasicMaterial map={skyMap} side={THREE.BackSide} fog={false} />
           </mesh>
-          {/* Yellow double center + white edge lines */}
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.14, 0.02, 16]}>
-            <planeGeometry args={[0.14, 110]} />
-            <meshBasicMaterial color="#e0b238" />
+          <HorizonHills />
+        </>
+      )}
+
+      {/* Ground: painted Georgia olive/sage meadow grass OR warm courtroom marble floor */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 14]}>
+        <planeGeometry args={[140, 140]} />
+        <meshStandardMaterial
+          map={scId === 'avatar_recap' ? marbleMap : grassMap}
+          color={scId === 'avatar_recap' ? '#524b42' : '#ffffff'}
+          roughness={scId === 'avatar_recap' ? 0.42 : 0.92}
+        />
+      </mesh>
+
+      {/* Highway / Painted wet asphalt road + gravel shoulders + wooden guardrail + trees + signs */}
+      {scId !== 'avatar_recap' && (
+        <>
+          {/* Sandy gravel shoulder borders */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 16]}>
+            <planeGeometry args={[16.0, 118]} />
+            <meshStandardMaterial color="#585349" roughness={0.95} />
           </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.14, 0.02, 16]}>
-            <planeGeometry args={[0.14, 110]} />
-            <meshBasicMaterial color="#e0b238" />
+          {/* Painted asphalt road */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 16]}>
+            <planeGeometry args={[13.2, 118]} />
+            <meshStandardMaterial map={roadMap} roughness={0.42} metalness={0.18} />
+          </mesh>
+          {/* Double yellow center + white edge lines */}
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-0.15, 0.022, 16]}>
+            <planeGeometry args={[0.15, 118]} />
+            <meshBasicMaterial color="#ecc040" />
+          </mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.15, 0.022, 16]}>
+            <planeGeometry args={[0.15, 118]} />
+            <meshBasicMaterial color="#ecc040" />
           </mesh>
           {[-5.6, 5.6].map((ex, i) => (
-            <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[ex, 0.02, 16]}>
-              <planeGeometry args={[0.18, 110]} />
-              <meshBasicMaterial color="#d8dde6" />
+            <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[ex, 0.022, 16]}>
+              <planeGeometry args={[0.20, 118]} />
+              <meshBasicMaterial color="#e4e9f0" />
             </mesh>
           ))}
-          {/* Scrolling lane dashes + warm streetlights */}
+          {/* Scrolling lane dashes, guardrails, Georgia pine/oak trees, curved streetlamps */}
           {Array.from({ length: 12 }).map((_, i) => {
             const z = -14 + i * 10 - roadOff;
             return (
               <React.Fragment key={i}>
-                <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-2.9, 0.02, z]}>
+                <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-2.9, 0.022, z]}>
                   <planeGeometry args={[0.16, 3.2]} />
-                  <meshBasicMaterial color="#dce2ea" />
+                  <meshBasicMaterial color="#e4e9f0" />
                 </mesh>
-                <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.9, 0.02, z]}>
+                <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.9, 0.022, z]}>
                   <planeGeometry args={[0.16, 3.2]} />
-                  <meshBasicMaterial color="#dce2ea" />
+                  <meshBasicMaterial color="#e4e9f0" />
                 </mesh>
-                <mesh position={[-7.2, 3.0, z]}>
-                  <boxGeometry args={[0.18, 6.0, 0.18]} />
-                  <meshStandardMaterial color="#454f5e" />
+                {/* Wooden guardrail posts along both shoulders */}
+                <mesh position={[-7.6, 0.45, z]}>
+                  <boxGeometry args={[0.16, 0.9, 0.16]} />
+                  <meshStandardMaterial color="#6e563d" roughness={0.9} />
                 </mesh>
-                <mesh position={[-7.2, 6.0, z]}>
-                  <sphereGeometry args={[0.32, 8, 8]} />
-                  <meshBasicMaterial color="#ffd580" />
+                <mesh position={[7.6, 0.45, z]}>
+                  <boxGeometry args={[0.16, 0.9, 0.16]} />
+                  <meshStandardMaterial color="#6e563d" roughness={0.9} />
                 </mesh>
-                <mesh position={[7.2, 3.0, z]}>
-                  <boxGeometry args={[0.18, 6.0, 0.18]} />
-                  <meshStandardMaterial color="#454f5e" />
+                <mesh position={[-7.6, 0.65, z + 5]}>
+                  <boxGeometry args={[0.1, 0.18, 10.0]} />
+                  <meshStandardMaterial color="#8f98a6" roughness={0.5} metalness={0.45} />
                 </mesh>
-                <mesh position={[7.2, 6.0, z]}>
-                  <sphereGeometry args={[0.32, 8, 8]} />
-                  <meshBasicMaterial color="#ffd580" />
+                <mesh position={[7.6, 0.65, z + 5]}>
+                  <boxGeometry args={[0.1, 0.18, 10.0]} />
+                  <meshStandardMaterial color="#8f98a6" roughness={0.5} metalness={0.45} />
                 </mesh>
+                {/* Overhanging streetlamps every other segment */}
+                {i % 2 === 0 && <StreetLamp pos={[-8.2, 0, z]} side={-1} />}
+                {i % 2 === 1 && <StreetLamp pos={[8.2, 0, z]} side={1} />}
+                {/* Georgia pines & oaks lining both sides */}
+                <StylizedTree pos={[-12.5 - (i % 3) * 2.2, 0, z + 2]} pine={i % 2 === 0} scale={0.95 + (i % 3) * 0.18} />
+                <StylizedTree pos={[12.5 + ((i + 1) % 3) * 2.2, 0, z - 1]} pine={i % 2 === 1} scale={0.92 + ((i + 1) % 3) * 0.2} />
               </React.Fragment>
             );
           })}
+          {/* Green painted Georgia highway signs */}
+          <group position={[8.6, 0, scId === 'cpp_pit' ? 14 : 22]}>
+            <mesh position={[-1.4, 2.0, 0]}><boxGeometry args={[0.16, 4.0, 0.16]} /><meshStandardMaterial color="#586170" /></mesh>
+            <mesh position={[1.4, 2.0, 0]}><boxGeometry args={[0.16, 4.0, 0.16]} /><meshStandardMaterial color="#586170" /></mesh>
+            <mesh position={[0, 3.6, 0]}>
+              <boxGeometry args={[4.4, 2.1, 0.18]} />
+              <meshBasicMaterial map={scId === 'cpp_pit' ? sign2 : sign1} />
+            </mesh>
+          </group>
         </>
       )}
 
@@ -436,20 +565,44 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
         </>
       )}
 
-      {/* SCENE 6: Courtroom / Case Briefing — Deputy + Justice Scalia + Driver */}
+      {/* SCENE 6: Rich Supreme Court / Case Briefing hall (marble pillars, velvet curtain, walnut bench, Justice Scalia clearly visible!) */}
       {scId === 'avatar_recap' && (
         <>
-          <mesh position={[0, 3.2, 5.2]}>
-            <boxGeometry args={[20, 6.8, 0.5]} />
-            <meshStandardMaterial color="#2a364b" roughness={0.85} />
+          {/* Cream marble back wall */}
+          <mesh position={[0, 3.6, 5.2]}>
+            <boxGeometry args={[22, 7.6, 0.5]} />
+            <meshStandardMaterial map={marbleMap} roughness={0.78} />
           </mesh>
-          <mesh position={[0, 0.72, 2.2]}>
-            <boxGeometry args={[7.2, 1.44, 1.1]} />
-            <meshStandardMaterial color="#5c422c" roughness={0.72} />
+          {/* Walnut wainscoting */}
+          <mesh position={[0, 1.0, 4.9]}>
+            <boxGeometry args={[22, 2.0, 0.18]} />
+            <meshStandardMaterial map={woodMap} roughness={0.72} />
           </mesh>
-          <LockedActor pos={[-2.35, 0, 1.45]} spec={deputySpec} frame={frame} scale={0.92} night={false} />
-          <LockedActor pos={[0, 0.42, 2.7]} spec={scaliaSpec} frame={frame} scale={0.98} night={false} />
-          <LockedActor pos={[2.35, 0, 1.45]} spec={driverSpec} frame={frame} scale={0.90} night={false} />
+          {/* Crimson velvet Supreme Court drape behind judge */}
+          <mesh position={[0, 3.4, 4.78]}>
+            <boxGeometry args={[5.8, 5.8, 0.16]} />
+            <meshStandardMaterial color="#6e1d26" roughness={0.9} />
+          </mesh>
+          {/* Tall marble columns */}
+          {[-6.5, -3.5, 3.5, 6.5].map((cx, i) => (
+            <mesh key={i} position={[cx, 3.6, 4.55]}>
+              <cylinderGeometry args={[0.42, 0.46, 7.4, 14]} />
+              <meshStandardMaterial map={marbleMap} roughness={0.55} />
+            </mesh>
+          ))}
+          {/* Brass trim bar along judge bench */}
+          <mesh position={[0, 0.56, 2.0]}>
+            <boxGeometry args={[6.4, 1.12, 1.0]} />
+            <meshStandardMaterial map={woodMap} roughness={0.62} />
+          </mesh>
+          <mesh position={[0, 1.14, 1.98]}>
+            <boxGeometry args={[6.6, 0.08, 1.12]} />
+            <meshStandardMaterial color="#d4af37" roughness={0.3} metalness={0.75} />
+          </mesh>
+          {/* Judge dais so Justice Scalia's full robe, collar, glasses, & gavel sit clearly above the bench! */}
+          <LockedActor pos={[-2.55, 0, 0.82]} spec={deputySpec} frame={frame} scale={0.95} night={false} />
+          <LockedActor pos={[0, 0.72, 2.85]} spec={scaliaSpec} frame={frame} scale={1.02} night={false} />
+          <LockedActor pos={[2.55, 0, 0.82]} spec={driverSpec} frame={frame} scale={0.93} night={false} />
         </>
       )}
     </>
