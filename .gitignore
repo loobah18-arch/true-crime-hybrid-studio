@@ -4,3 +4,7 @@ node_modules/
 __pycache__/
 *.pyc
 chase_cpp/chase
+master_film/node_modules/
+master_film/public/
+master_film/src/timeline.json
+master_film/shards/

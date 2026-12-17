@@ -1,0 +1,151 @@
+name: Render Master Animated Shorts True Crime
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      total_frames: ${{ steps.meta.outputs.total_frames }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install audio dependencies
+        run: python -m pip install numpy soundfile imageio-ffmpeg kokoro-onnx
+      - name: Generate free Kokoro narration + radio/chase/gavel foley
+        run: python scripts/generate_audio.py .
+      - name: Fetch verified Wikimedia Commons public-domain/CC photos
+        run: node doc_photos/fetch_photos.mjs .
+      - name: Export total frame count
+        id: meta
+        run: |
+          TOTAL=$(python -c 'import json; print(json.load(open("build/timeline.json"))["total_frames"])')
+          echo "total_frames=$TOTAL" >> "$GITHUB_OUTPUT"
+          echo "Total frames: $TOTAL"
+      - name: Upload prep bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-prep
+          path: build/
+          retention-days: 1
+          if-no-files-found: error
+
+  render:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Download prep bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: master-prep
+          path: build/
+      - name: Stage timeline, audio, and real photos into master_film
+        run: |
+          mkdir -p master_film/public/photos master_film/shards
+          cp build/timeline.json master_film/src/timeline.json
+          cp build/mix.wav master_film/public/mix.wav
+          cp build/photos/*.jpg master_film/public/photos/
+      - name: Install Remotion dependencies
+        working-directory: master_film
+        run: npm install
+      - name: Render shard ${{ matrix.shard }}/10
+        working-directory: master_film
+        env:
+          REMOTION_GL: swangle
+          SHARD: ${{ matrix.shard }}
+          SHARDS: 10
+          TOTAL: ${{ needs.prep.outputs.total_frames }}
+        run: |
+          CHUNK=$(( (TOTAL + SHARDS - 1) / SHARDS ))
+          START=$(( SHARD * CHUNK ))
+          END=$(( START + CHUNK - 1 ))
+          if [ "$END" -ge "$TOTAL" ]; then END=$(( TOTAL - 1 )); fi
+          if [ "$START" -ge "$TOTAL" ]; then exit 0; fi
+          echo "Rendering frames ${START}-${END} of ${TOTAL}"
+          FLAGS='{"enable-unsafe-swiftshader":true,"ignore-gpu-blocklist":true}'
+          npx remotion render src/index.ts MasterCrime "shards/part_$(printf '%02d' "$SHARD").mp4" \
+            --frames="${START}-${END}" \
+            --concurrency=1 --timeout=240000 \
+            --muted \
+            --gl=swangle --chromium-flags="$FLAGS" --crf=20
+          ls -lh shards/
+      - name: Upload shard MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: master-shard-${{ matrix.shard }}
+          path: master_film/shards/part_*.mp4
+          retention-days: 1
+          if-no-files-found: error
+
+  stitch:
+    needs: [prep, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg if missing
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Download prep bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: master-prep
+          path: build/
+      - name: Download all video shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: master-shard-*
+          merge-multiple: true
+          path: shards/
+      - name: Stitch shards in numeric order, remux seamless master audio, cut 9:16 Short teaser
+        run: |
+          mkdir -p out
+          ls -1 shards/part_*.mp4 | sort | awk '{print "file \x27"$0"\x27"}' > concat.txt
+          cat concat.txt
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i concat.txt -c copy out/video_only.mp4
+          ffmpeg -hide_banner -loglevel error -y -i out/video_only.mp4 -i build/mix.wav \
+            -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest out/true_crime_master_60s.mp4
+          rm -f out/video_only.mp4
+          cp build/photos/credits.md out/credits.md 2>/dev/null || true
+
+          # Auto-cut 9:16 vertical YouTube Short teaser from peak chase + PIT scenes
+          read -r S0 S1 <<< $(python3 -c '
+          import json
+          sc = {s["id"]: s for s in json.load(open("build/timeline.json"))["scenes"]}
+          print(format(sc["cpp_chase"]["start"], ".2f"), format(sc["cpp_pit"]["end"], ".2f"))
+          ')
+          DUR=$(python3 -c "print(round(float('$S1') - float('$S0'), 2))")
+          FONT=""
+          for fc in /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf; do
+            if [ -f "$fc" ]; then FONT="fontfile=$fc:"; break; fi
+          done
+          ffmpeg -hide_banner -loglevel error -y -ss "$S0" -t "$DUR" -i out/true_crime_master_60s.mp4 \
+            -vf "crop=405:720:(iw-405)/2:0,scale=720:1280,drawbox=x=0:y=0:w=iw:h=136:color=black@0.80:t=fill,drawtext=${FONT}text='CHASE TO THE SUPREME COURT':fontcolor=#ffdc48:fontsize=36:x=(w-text_w)/2:y=44,drawtext=${FONT}text='SCOTT v. HARRIS — FULL VIDEO':fontcolor=white:fontsize=25:x=(w-text_w)/2:y=92" \
+            -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k out/true_crime_master_short_teaser.mp4
+          ls -lh out/
+      - name: Upload final master animated shorts videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: true-crime-master-output
+          path: out/
+          retention-days: 14
+          if-no-files-found: error
