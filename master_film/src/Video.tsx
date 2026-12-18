@@ -339,27 +339,27 @@ const Horse: React.FC<{ pos: [number, number, number]; gallop: number }> = ({ po
   <group position={pos}>
     <mesh position={[0, 1.25, 0]}>
       <boxGeometry args={[0.62, 0.66, 1.55]} />
-      <meshStandardMaterial color="#2a1f18" roughness={0.85} />
+      <meshStandardMaterial color="#5a3d27" roughness={0.85} />
     </mesh>
     <mesh position={[0, 1.72, 0.85]} rotation={[0.55, 0, 0]}>
       <boxGeometry args={[0.34, 0.8, 0.38]} />
-      <meshStandardMaterial color="#2a1f18" roughness={0.85} />
+      <meshStandardMaterial color="#5a3d27" roughness={0.85} />
     </mesh>
     <mesh position={[0, 2.08, 1.2]}>
       <boxGeometry args={[0.3, 0.32, 0.62]} />
-      <meshStandardMaterial color="#2a1f18" roughness={0.85} />
+      <meshStandardMaterial color="#5a3d27" roughness={0.85} />
     </mesh>
     <mesh position={[0.1, 2.28, 1.02]} rotation={[0, 0, 0.2]}>
       <boxGeometry args={[0.08, 0.22, 0.08]} />
-      <meshStandardMaterial color="#241a14" />
+      <meshStandardMaterial color="#33241a" />
     </mesh>
     <mesh position={[-0.1, 2.28, 1.02]} rotation={[0, 0, -0.2]}>
       <boxGeometry args={[0.08, 0.22, 0.08]} />
-      <meshStandardMaterial color="#241a14" />
+      <meshStandardMaterial color="#33241a" />
     </mesh>
     <mesh position={[0, 1.45, -0.85]} rotation={[-0.7, 0, 0]}>
       <boxGeometry args={[0.14, 0.7, 0.14]} />
-      <meshStandardMaterial color="#1c1512" />
+      <meshStandardMaterial color="#2a1d14" />
     </mesh>
     {[0, 1, 2, 3].map((i) => {
       const ph = Math.sin(gallop + i * Math.PI * 0.5);
@@ -367,7 +367,7 @@ const Horse: React.FC<{ pos: [number, number, number]; gallop: number }> = ({ po
         <group key={i} position={[i % 2 === 0 ? 0.22 : -0.22, 0.92, i < 2 ? 0.55 : -0.55]} rotation={[ph * 0.55, 0, 0]}>
           <mesh position={[0, -0.46, 0]}>
             <boxGeometry args={[0.14, 0.92, 0.14]} />
-            <meshStandardMaterial color="#241a14" roughness={0.9} />
+            <meshStandardMaterial color="#3a281a" roughness={0.9} />
           </mesh>
         </group>
       );
@@ -426,6 +426,7 @@ const HansomCab: React.FC<{ pos: [number, number, number]; spin: number; gallop:
           </group>
         </group>
       ))}
+      <pointLight position={[0, 1.7, -1.1]} intensity={5} distance={8} color="#ffcf8a" />
       <LockedActor pos={[0, 2.2, -1.3]} spec={driver} frame={frame} scale={0.5} night />
     </group>
   );
@@ -591,7 +592,7 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
     armR: constableRun ? -stride * 0.55 : 0.72 + Math.sin(t * 5.2) * 0.18,
     legL: constableRun ? -stride * 0.5 : 0.04,
     legR: constableRun ? stride * 0.5 : -0.04,
-    propR: scId === 'avatar_recap' ? 'paper' : 'lamp',
+    propR: scId === 'avatar_recap' ? 'paper' : 'stick',
     lean: constableRun ? 0.12 : 0.03,
     bodyY: constableRun ? Math.abs(stride) * 7 : 0,
     headRot: Math.sin(t * 2.1) * 0.05,
@@ -677,7 +678,7 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
     <>
       <color attach="background" args={[scId === 'avatar_recap' ? '#202838' : '#1b2c4e']} />
       <fog attach="fog" args={[scId === 'avatar_recap' ? '#202838' : '#2a3b5c', victorian ? 14 : 26, victorian ? 62 : 78]} />
-      <hemisphereLight args={['#a9c6f0', '#2b382c', scId === 'avatar_recap' ? 0.95 : 0.88]} />
+      <hemisphereLight args={['#a9c6f0', '#2b382c', scId === 'avatar_recap' ? 0.95 : victorian ? 1.1 : 0.88]} />
       <directionalLight position={[14, 18, -10]} intensity={scId === 'avatar_recap' ? 1.45 : 1.05} color="#ffebc9" />
       <pointLight position={[0, 4.2, -2.0]} intensity={isChase || scId === 'avatar_stop' ? 20 : 8} distance={26} color={redCol} />
 
