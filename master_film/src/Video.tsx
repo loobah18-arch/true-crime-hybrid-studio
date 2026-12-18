@@ -375,10 +375,10 @@ const Horse: React.FC<{ pos: [number, number, number]; gallop: number; scale?: n
   </group>
 );
 
-const HansomCab: React.FC<{ pos: [number, number, number]; spin: number; gallop: number; driver: CharSpec; frame: number }> = ({ pos, spin, gallop, driver, frame }) => {
+const HansomCab: React.FC<{ pos: [number, number, number]; spin: number; gallop: number; driver: CharSpec; frame: number; rotY?: number }> = ({ pos, spin, gallop, driver, frame, rotY = 0 }) => {
   const wood = useMemo(() => woodPlankTex(), []);
   return (
-    <group position={pos}>
+    <group position={pos} rotation={[0, rotY, 0]}>
       <Horse pos={[0, 0, 3.2]} gallop={gallop} scale={1.18} />
       <mesh position={[0, 0.85, 1.7]}>
         <boxGeometry args={[0.08, 0.08, 2.8]} />
@@ -822,7 +822,7 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
       {/* SCENE 3: High-Speed Night Chase (Style 2 cars + speed lines + oncoming traffic!) */}
       {scId === 'cpp_chase' && (victorian ? (
         <>
-          <HansomCab pos={[weave * 0.4, 0, 7.2]} spin={-t * 9} gallop={t * 10} driver={driverVictorianSpec} frame={frame} />
+          <HansomCab pos={[weave * 0.4, 0, 7.2]} spin={-t * 9} gallop={t * 10} driver={driverVictorianSpec} frame={frame} rotY={0.32} />
           <LockedActor pos={[-2.6, 0, 0.5]} spec={constableSpec} frame={frame} scale={0.9} night />
         </>
       ) : (
@@ -837,7 +837,7 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
       {/* SCENE 4: Push-bumper PIT maneuver + spark burst + spinout */}
       {scId === 'cpp_pit' && (victorian ? (
         <>
-          <HansomCab pos={[lerp(0.4, 2.2, pitDone), 0, 7.2]} spin={-t * 9 * (1 - pitDone)} gallop={t * 10 * (1 - pitDone)} driver={driverVictorianSpec} frame={frame} />
+          <HansomCab pos={[lerp(0.4, 2.2, pitDone), 0, 7.2]} spin={-t * 9 * (1 - pitDone)} gallop={t * 10 * (1 - pitDone)} driver={driverVictorianSpec} frame={frame} rotY={0.55} />
           <LockedActor pos={[lerp(3.4, 1.8, pitDone), 0, lerp(-2.5, 2.6, pitDone)]} spec={suspectSpec} frame={frame} scale={0.86} night />
           <LockedActor pos={[-1.2, 0, 3.2]} spec={constableSpec} frame={frame} scale={0.9} night />
         </>
