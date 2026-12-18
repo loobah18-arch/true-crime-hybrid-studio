@@ -602,6 +602,7 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
 
   // Victorian cast (1888 case): constable with lantern, fleeing suspect, cab driver, coroner
   const constableRun = scId === 'cpp_chase' || scId === 'cpp_pit';
+  const constableWalk = scId === 'avatar_stop' && u < 0.4;
   const stride = Math.sin(t * 9.0);
   const constableSpec: CharSpec = {
     coat: '#22293a',
@@ -617,13 +618,13 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
     mouth: speakMouth('line', t, speaking && scId === 'avatar_recap', frame),
     brow: -0.3,
     look: Math.sin(t * 1.4) * 0.25,
-    armL: constableRun ? stride * 0.55 : -0.25 + Math.sin(t * 5.2) * 0.12,
-    armR: constableRun ? -stride * 0.55 : 0.72 + Math.sin(t * 5.2) * 0.18,
-    legL: constableRun ? -stride * 0.5 : 0.04,
-    legR: constableRun ? stride * 0.5 : -0.04,
+    armL: constableWalk ? stride * 0.4 : constableRun ? stride * 0.55 : -0.25 + Math.sin(t * 5.2) * 0.12,
+    armR: constableWalk ? -stride * 0.4 : constableRun ? -stride * 0.55 : 0.72 + Math.sin(t * 5.2) * 0.18,
+    legL: constableWalk ? -stride * 0.45 : constableRun ? -stride * 0.5 : 0.04,
+    legR: constableWalk ? stride * 0.45 : constableRun ? stride * 0.5 : -0.04,
     propR: scId === 'avatar_recap' ? 'paper' : 'stick',
-    lean: constableRun ? 0.12 : 0.03,
-    bodyY: constableRun ? Math.abs(stride) * 7 : 0,
+    lean: constableWalk ? 0.05 : constableRun ? 0.12 : 0.03,
+    bodyY: constableWalk || constableRun ? Math.abs(stride) * 7 : 0,
     headRot: Math.sin(t * 2.1) * 0.05,
   };
 
@@ -996,7 +997,7 @@ const DocPhotoScene: React.FC<{ sc: any; u: number }> = ({ sc, u }) => {
               </div>
             </div>
             <div style={{
-              position: 'absolute', right: 24, bottom: 102, background: 'rgba(8,12,20,0.84)',
+              position: 'absolute', right: 24, bottom: 12, background: 'rgba(8,12,20,0.84)',
               border: '1px solid rgba(160,185,215,0.4)', borderRadius: 6, padding: '7px 14px',
               color: '#dbe6f5', fontFamily: 'monospace', fontSize: 14,
             }}>{plate.photoCredit}</div>
@@ -1083,7 +1084,7 @@ const DocPhotoScene: React.FC<{ sc: any; u: number }> = ({ sc, u }) => {
         </div>
       </div>
       <div style={{
-        position: 'absolute', right: 24, bottom: 102, background: 'rgba(8,12,20,0.84)',
+        position: 'absolute', right: 24, bottom: 12, background: 'rgba(8,12,20,0.84)',
         border: '1px solid rgba(160,185,215,0.4)', borderRadius: 6, padding: '7px 14px',
         color: '#dbe6f5', fontFamily: 'monospace', fontSize: 14,
       }}>{plate.photoCredit}</div>
