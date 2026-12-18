@@ -40,7 +40,23 @@
         0,
         0
       ],
-      "text": "Autumn 1888, Whitechapel, London. Five women were murdered in the fog of the East End, and the press gave the killer a name that outlived them all: Jack the Ripper."
+      "text": "Autumn 1888, Whitechapel, London. Five women were murdered in the fog of the East End, and the press gave the killer a name that outlived them all: Jack the Ripper.",
+      "plate": {
+        "badge": "ARCHIVE CASE · AUTUMN 1888",
+        "title": "JACK THE RIPPER",
+        "subtitle": "Whitechapel, London → Unsolved to this day",
+        "photoCredit": "PHOTO: Bucks Row, Whitechapel (Public domain)",
+        "evidenceCaption": "'Dear Boss' letter — Wikimedia Commons (Public domain)",
+        "fileTitle": "POLICE FILE · CANONICAL VICTIMS",
+        "fileValueFrom": 1,
+        "fileValueTo": 5,
+        "fileSuffix": "",
+        "fileLines": [
+          "ARRESTED: NO ONE",
+          "SUSPECTS: 100+",
+          "STATUS: UNSOLVED"
+        ]
+      }
     },
     {
       "id": "avatar_stop",
@@ -92,7 +108,25 @@
         0,
         0
       ],
-      "text": "Commissioner Sir Charles Warren resigned after the Goulston Street graffito was wiped away. The murders were never solved, and the files remain open to this day."
+      "text": "Commissioner Sir Charles Warren resigned after the Goulston Street graffito was wiped away. The murders were never solved, and the files remain open to this day.",
+      "plate": {
+        "kicker": "CENTRAL NEWS AGENCY · SEPTEMBER 1888",
+        "title": "JACK THE RIPPER",
+        "subtitle": "The Whitechapel Murders · Unsolved 1888",
+        "lines": [
+          [
+            "Lead Inspector:",
+            "Frederick Abberline"
+          ],
+          [
+            "Commissioner:",
+            "Sir Charles Warren (resigned)"
+          ]
+        ],
+        "stamp": "CASE UNSOLVED",
+        "portrait": "Frederick Abberline (Public domain)",
+        "photoCredit": "PHOTO: Penny Illustrated Paper, 6 Oct 1888 (Public domain)"
+      }
     },
     {
       "id": "avatar_recap",
@@ -107,5 +141,19 @@
       ],
       "text": "Jack the Ripper remains the coldest of cold cases. Watch the full breakdown next, and subscribe for more real cases."
     }
-  ]
+  ],
+  "cast": {
+    "lead": {
+      "preset": "inspector"
+    },
+    "suspect": {
+      "preset": "suspect"
+    },
+    "driver": {
+      "preset": "cabbie"
+    },
+    "official": {
+      "preset": "coroner"
+    }
+  }
 }

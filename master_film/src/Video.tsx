@@ -30,6 +30,26 @@ function speakMouth(base: Mouth, t: number, speaking: boolean, frame: number): M
   return k === 0 ? 'open' : k === 1 ? 'o' : k === 2 ? base : 'smile';
 }
 
+// Case-driven cast: a case JSON names a preset per role (with optional overrides);
+// missing roles fall back to the era default. Only look fields live here - acting stays in code.
+const CAST_PRESETS: Record<string, Partial<CharSpec>> = {
+  // Victorian (1888)
+  inspector: { coat: '#22293a', trousers: '#1a1f2b', accent: '#b08a3e', hat: 'bowler', hatCol: '#12141a', outfit: 'greatcoat', mustache: true, headShape: 'squircle', bodyShape: 'bean' },
+  constable: { coat: '#1b2a45', trousers: '#141a26', accent: '#d9b64a', hat: 'peaked', hatCol: '#0e1520', outfit: 'uniform', mustache: true, headShape: 'squircle', bodyShape: 'bean' },
+  suspect: { coat: '#241d1a', trousers: '#1a1613', accent: '#6d5a44', hat: 'top', hatCol: '#0c0c0e', outfit: 'greatcoat', scarf: '#5a1d22', mustache: true, headShape: 'bean', bodyShape: 'bean' },
+  cabbie: { coat: '#20242c', trousers: '#181b21', accent: '#6b4a2f', hat: 'bowler', hatCol: '#14161b', outfit: 'gent', mustache: true, headShape: 'bean', bodyShape: 'bean' },
+  coroner: { coat: '#141720', trousers: '#141720', accent: '#e8edf5', outfit: 'frock', robe: true, collar: true, hairStyle: 'swept', hairCol: '#8a8f99', glasses: true, headShape: 'egg', bodyShape: 'stout' },
+  // Modern
+  deputy: { coat: '#1d3254', trousers: '#142038', accent: '#f5cf48', hat: 'peaked', hatCol: '#162742', outfit: 'uniform', epaulettes: '#f5cf48', mustache: true, headShape: 'squircle', bodyShape: 'bean' },
+  witness: { coat: '#c4424e', trousers: '#232c3d', accent: '#eef2f7', hat: 'beanie', hatCol: '#2e384b', headShape: 'bean', bodyShape: 'bean' },
+  judge: { coat: '#141720', trousers: '#141720', accent: '#e8edf5', outfit: 'doctor', robe: true, collar: true, hairStyle: 'swept', hairCol: '#cbd2dc', glasses: true, headShape: 'egg', bodyShape: 'stout' },
+};
+
+const castLook = (role: string, fallback: string): Partial<CharSpec> => {
+  const c = ((tl as any).cast ?? {})[role] ?? {};
+  return { ...(CAST_PRESETS[c.preset ?? fallback] ?? {}), ...(c.overrides ?? {}) };
+};
+
 // Real master-animated-shorts billboard character card standing flush on y=0
 const LockedActor: React.FC<{
   pos: [number, number, number];
@@ -453,6 +473,10 @@ const VictorianStreet: React.FC<{ scroll: number }> = ({ scroll }) => (
 const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; speaking: boolean }> = ({ t, frame, scId, u, speaking }) => {
   const { camera } = useThree();
   const victorian = ((tl as any).setting ?? 'modern') === 'victorian';
+  const lookLead = (base: CharSpec) => ({ ...base, ...castLook('lead', victorian ? 'inspector' : 'deputy') });
+  const lookSuspect = (base: CharSpec) => ({ ...base, ...castLook('suspect', victorian ? 'suspect' : 'witness') });
+  const lookDriver = (base: CharSpec) => ({ ...base, ...castLook('driver', 'cabbie') });
+  const lookOfficial = (base: CharSpec) => ({ ...base, ...castLook('official', victorian ? 'coroner' : 'judge') });
   const siren = Math.sin(t * 14);
   const redCol = victorian ? '#ffb45e' : siren > 0 ? '#ff2b3a' : '#2b8aff';
 
@@ -793,13 +817,13 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
           <GasLamp pos={[-6.4, 0, 2.2]} />
           <LockedActor
             pos={[-2.9, 0, lerp(-1.8, 0.7, smooth(clamp(u / 0.36)))]}
-            spec={constableSpec}
+            spec={lookLead(constableSpec)}
             frame={frame}
             scale={0.92}
             night
           />
           {u < 0.38 && (
-            <LockedActor pos={[2.7, 0, 4.9]} spec={suspectSpec} frame={frame} scale={0.86} night />
+            <LockedActor pos={[2.7, 0, 4.9]} spec={lookSuspect(suspectSpec)} frame={frame} scale={0.86} night />
           )}
         </>
       ) : (
@@ -808,13 +832,13 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
           <Car3D pos={[1.35 + bolt * 0.5, 0, 5.2 + bolt * 22]} rotY={bolt * 0.08} color="#c2cbd9" brake={u < 0.36} />
           <LockedActor
             pos={[-2.9, 0, lerp(-1.8, 0.7, smooth(clamp(u / 0.36)))]}
-            spec={deputySpec}
+            spec={lookLead(deputySpec)}
             frame={frame}
             scale={0.92}
             night
           />
           {u < 0.38 && (
-            <LockedActor pos={[2.7, 0, 4.9]} spec={driverSpec} frame={frame} scale={0.86} night />
+            <LockedActor pos={[2.7, 0, 4.9]} spec={lookSuspect(driverSpec)} frame={frame} scale={0.86} night />
           )}
         </>
       ))}
@@ -822,8 +846,8 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
       {/* SCENE 3: High-Speed Night Chase (Style 2 cars + speed lines + oncoming traffic!) */}
       {scId === 'cpp_chase' && (victorian ? (
         <>
-          <HansomCab pos={[weave * 0.4, 0, 7.2]} spin={-t * 9} gallop={t * 10} driver={driverVictorianSpec} frame={frame} rotY={0.32} />
-          <LockedActor pos={[-2.6, 0, 0.5]} spec={constableSpec} frame={frame} scale={0.9} night />
+          <HansomCab pos={[weave * 0.4, 0, 7.2]} spin={-t * 9} gallop={t * 10} driver={lookDriver(driverVictorianSpec)} frame={frame} rotY={0.32} />
+          <LockedActor pos={[-2.6, 0, 0.5]} spec={lookLead(constableSpec)} frame={frame} scale={0.9} night />
         </>
       ) : (
         <>
@@ -837,9 +861,9 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
       {/* SCENE 4: Push-bumper PIT maneuver + spark burst + spinout */}
       {scId === 'cpp_pit' && (victorian ? (
         <>
-          <HansomCab pos={[lerp(0.4, 2.2, pitDone), 0, 7.2]} spin={-t * 9 * (1 - pitDone)} gallop={t * 10 * (1 - pitDone)} driver={driverVictorianSpec} frame={frame} rotY={0.55} />
-          <LockedActor pos={[lerp(3.4, 1.8, pitDone), 0, lerp(-2.5, 2.6, pitDone)]} spec={suspectSpec} frame={frame} scale={0.86} night />
-          <LockedActor pos={[-1.2, 0, 3.2]} spec={constableSpec} frame={frame} scale={0.9} night />
+          <HansomCab pos={[lerp(0.4, 2.2, pitDone), 0, 7.2]} spin={-t * 9 * (1 - pitDone)} gallop={t * 10 * (1 - pitDone)} driver={lookDriver(driverVictorianSpec)} frame={frame} rotY={0.55} />
+          <LockedActor pos={[lerp(3.4, 1.8, pitDone), 0, lerp(-2.5, 2.6, pitDone)]} spec={lookSuspect(suspectSpec)} frame={frame} scale={0.86} night />
+          <LockedActor pos={[-1.2, 0, 3.2]} spec={lookLead(constableSpec)} frame={frame} scale={0.9} night />
         </>
       ) : (
         <>
@@ -867,7 +891,7 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
           <SparkBurst pos={[0.2, 0.65, 3.8]} u={pitSparkU} />
           {/* Little deputy watching from cruiser after stop */}
           {u > 0.72 && (
-            <LockedActor pos={[-1.9, 0, 2.6]} spec={deputySpec} frame={frame} scale={0.82} night />
+            <LockedActor pos={[-1.9, 0, 2.6]} spec={lookLead(deputySpec)} frame={frame} scale={0.82} night />
           )}
         </>
       ))}
@@ -907,9 +931,9 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
             <meshStandardMaterial color="#d4af37" roughness={0.3} metalness={0.75} />
           </mesh>
           {/* Judge dais so Justice Scalia's full robe, collar, glasses, & gavel sit clearly above the bench! */}
-          <LockedActor pos={[-2.55, 0, 0.82]} spec={victorian ? constableSpec : deputySpec} frame={frame} scale={0.95} night={false} />
-          <LockedActor pos={[0, 0.72, 2.85]} spec={victorian ? coronerSpec : scaliaSpec} frame={frame} scale={1.02} night={false} />
-          <LockedActor pos={[2.55, 0, 0.82]} spec={victorian ? suspectSpec : driverSpec} frame={frame} scale={0.93} night={false} />
+          <LockedActor pos={[-2.55, 0, 0.82]} spec={lookLead(victorian ? constableSpec : deputySpec)} frame={frame} scale={0.95} night={false} />
+          <LockedActor pos={[0, 0.72, 2.85]} spec={lookOfficial(victorian ? coronerSpec : scaliaSpec)} frame={frame} scale={1.02} night={false} />
+          <LockedActor pos={[2.55, 0, 0.82]} spec={lookSuspect(victorian ? suspectSpec : driverSpec)} frame={frame} scale={0.93} night={false} />
         </>
       )}
     </>
@@ -917,7 +941,26 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
 };
 
 // Real-life Wikimedia Commons archival documentary scenes (Scenes 1 & 5) with museum-doc motion & zero overlap!
-const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
+const DEFAULT_PLATE: Record<string, any> = {
+  badge: 'ARCHIVE CASE · MARCH 2001',
+  title: 'SCOTT v. HARRIS',
+  subtitle: 'Coweta County, Georgia → U.S. Supreme Court',
+  photoCredit: 'PHOTO: Coweta County Courthouse, Newnan GA (CC BY 2.0)',
+  evidenceCaption: 'Georgia State Patrol Cruiser — Wikimedia Commons (CC BY 2.0)',
+  fileTitle: 'RADAR LOG · INITIAL STOP',
+  fileValueFrom: 55,
+  fileValueTo: 73,
+  fileSuffix: ' MPH',
+  fileLines: ['POSTED LIMIT: 55 MPH', 'VIOLATION: +18 OVER LIMIT', 'OUTCOME: DID NOT STOP'],
+  kicker: 'U.S. SUPREME COURT · APRIL 30, 2007',
+  lines: [['Majority Opinion:', 'Justice Antonin Scalia'], ['Sole Dissent:', 'Justice John Paul Stevens']],
+  stamp: '8–1 RULING: LAWFUL',
+  portrait: 'Justice Antonin Scalia (Public domain)',
+};
+
+const DocPhotoScene: React.FC<{ sc: any; u: number }> = ({ sc, u }) => {
+  const scId = sc.id;
+  const plate = { ...DEFAULT_PLATE, ...(sc.plate ?? {}) };
   if (scId === 'setup_photos') {
     const isSecond = u >= 0.52;
     const su = isSecond ? (u - 0.52) / 0.48 : u / 0.52;
@@ -939,20 +982,19 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
               <div style={{
                 display: 'inline-block', background: '#c92a35', color: '#fff',
                 fontFamily: 'monospace', fontWeight: 700, fontSize: 18, padding: '8px 18px', borderRadius: 6, marginBottom: 16,
-              }}>ARCHIVE CASE · AUTUMN 1888</div>
+              }}>{plate.badge}</div>
               <div style={{ fontFamily: 'sans-serif', fontWeight: 900, fontSize: 64, color: '#fff', WebkitTextStroke: '3px #111', paintOrder: 'stroke fill' }}>
-                JACK THE RIPPER
+                {plate.title}
               </div>
               <div style={{ fontFamily: 'sans-serif', fontWeight: 700, fontSize: 28, color: '#ffdc48', marginTop: 6 }}>
-                Whitechapel, London → Unsolved to this day
+                {plate.subtitle}
               </div>
             </div>
-            {/* Moved cleanly to bottom-right so 73 MPH badge NEVER overlaps! */}
             <div style={{
               position: 'absolute', right: 24, bottom: 102, background: 'rgba(8,12,20,0.84)',
               border: '1px solid rgba(160,185,215,0.4)', borderRadius: 6, padding: '7px 14px',
               color: '#dbe6f5', fontFamily: 'monospace', fontSize: 14,
-            }}>PHOTO: Bucks Row, Whitechapel (Public domain)</div>
+            }}>{plate.photoCredit}</div>
           </>
         ) : (
           <>
@@ -966,21 +1008,21 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
             }}>
               <Img src={staticFile('photos/gsp.jpg')} style={{ width: '100%', height: 390, objectFit: 'cover', borderRadius: 4, transform: `scale(1)` }} />
               <div style={{ color: '#222', fontFamily: 'monospace', fontWeight: 700, fontSize: 14, paddingTop: 8 }}>
-                'Dear Boss' letter — Wikimedia Commons (Public domain)
+                {plate.evidenceCaption}
               </div>
             </div>
             <div style={{
               position: 'absolute', right: 64, top: 140, width: 450, background: 'rgba(10,16,26,0.92)',
               border: '3px solid #f04848', borderRadius: 14, padding: '26px 30px',
             }}>
-              <div style={{ color: '#ff8a8a', fontFamily: 'monospace', fontWeight: 700, fontSize: 17 }}>POLICE FILE · CANONICAL VICTIMS</div>
+              <div style={{ color: '#ff8a8a', fontFamily: 'monospace', fontWeight: 700, fontSize: 17 }}>{plate.fileTitle}</div>
               <div style={{ color: '#ff4e4e', fontFamily: 'monospace', fontWeight: 900, fontSize: 80, lineHeight: 1.05, margin: '8px 0' }}>
-                {Math.round(lerp(1, 5, smooth(min1(su * 2.0))))}
+                {Math.round(lerp(plate.fileValueFrom, plate.fileValueTo, smooth(min1(su * 2.0))))}{plate.fileSuffix}
               </div>
               <div style={{ color: '#e2eaf5', fontFamily: 'monospace', fontSize: 18, lineHeight: 1.6 }}>
-                ARRESTED: NO ONE<br />
-                <span style={{ color: '#ffdc48' }}>SUSPECTS: 100+</span><br />
-                <span style={{ color: '#ff7070' }}>STATUS: UNSOLVED</span>
+                {plate.fileLines[0]}<br />
+                <span style={{ color: '#ffdc48' }}>{plate.fileLines[1]}</span><br />
+                <span style={{ color: '#ff7070' }}>{plate.fileLines[2]}</span>
               </div>
             </div>
           </>
@@ -989,7 +1031,7 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
     );
   }
 
-  // Scene 5: U.S. Supreme Court real photo + Justice Scalia portrait + animated 8-1 stamp
+  // Scene 5: archival photo + portrait + animated stamp
   const stampPop = u > 0.38 ? smooth(min1((u - 0.38) / 0.14)) : 0;
   return (
     <AbsoluteFill style={{ background: '#0c121e', overflow: 'hidden' }}>
@@ -1004,14 +1046,17 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
         position: 'absolute', left: 64, top: 108, width: 690, background: 'rgba(12,18,30,0.92)',
         border: '3px solid #d4af37', borderRadius: 14, padding: '28px 34px',
       }}>
-        <div style={{ color: '#eeca5c', fontFamily: 'monospace', fontWeight: 700, fontSize: 17 }}>CENTRAL NEWS AGENCY · SEPTEMBER 1888</div>
-        <div style={{ color: '#fff', fontFamily: 'sans-serif', fontWeight: 900, fontSize: 48, marginTop: 8 }}>JACK THE RIPPER</div>
+        <div style={{ color: '#eeca5c', fontFamily: 'monospace', fontWeight: 700, fontSize: 17 }}>{plate.kicker}</div>
+        <div style={{ color: '#fff', fontFamily: 'sans-serif', fontWeight: 900, fontSize: 48, marginTop: 8 }}>{plate.title}</div>
         <div style={{ color: '#a8cdf2', fontFamily: 'sans-serif', fontWeight: 700, fontSize: 22, marginBottom: 18 }}>
-          The Whitechapel Murders · Unsolved 1888
+          {plate.subtitle}
         </div>
         <div style={{ borderTop: '2px solid rgba(130,155,190,0.35)', paddingTop: 14, color: '#e8eef7', fontFamily: 'sans-serif', fontSize: 21, lineHeight: 1.55 }}>
-          <b>Lead Inspector:</b> Frederick Abberline<br />
-          <b>Commissioner:</b> Sir Charles Warren (resigned)
+          {plate.lines.map((l: string[], i: number) => (
+            <React.Fragment key={i}>
+              <b>{l[0]}</b> {l[1]}{i < plate.lines.length - 1 ? <br /> : null}
+            </React.Fragment>
+          ))}
         </div>
         {stampPop > 0 && (
           <div style={{
@@ -1019,7 +1064,7 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
             borderRadius: 10, padding: '12px 26px', color: '#fff', fontFamily: 'sans-serif',
             fontWeight: 900, fontSize: 30, transform: `scale(${lerp(1.38, 1.0, stampPop)})`,
           }}>
-            CASE UNSOLVED
+            {plate.stamp}
           </div>
         )}
       </div>
@@ -1029,14 +1074,14 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
       }}>
         <Img src={staticFile('photos/scalia.jpg')} style={{ width: '100%', height: 420, objectFit: 'cover', objectPosition: '50% 18%', transform: `scale(${lerp(1.0, 1.08, u)})` }} />
         <div style={{ background: 'rgba(10,14,22,0.9)', color: '#eef2f8', fontFamily: 'monospace', fontSize: 13, textAlign: 'center', padding: 8 }}>
-          Frederick Abberline (Public domain)
+          {plate.portrait}
         </div>
       </div>
       <div style={{
         position: 'absolute', right: 24, bottom: 102, background: 'rgba(8,12,20,0.84)',
         border: '1px solid rgba(160,185,215,0.4)', borderRadius: 6, padding: '7px 14px',
         color: '#dbe6f5', fontFamily: 'monospace', fontSize: 14,
-      }}>PHOTO: Penny Illustrated Paper, 6 Oct 1888 (Public domain)</div>
+      }}>{plate.photoCredit}</div>
     </AbsoluteFill>
   );
 };
@@ -1066,7 +1111,7 @@ export const Video: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: '#0b101c' }}>
       {isDoc ? (
-        <DocPhotoScene scId={sc.id} u={u} />
+        <DocPhotoScene sc={sc} u={u} />
       ) : (
         <ThreeCanvas width={tl.width} height={tl.height} dpr={1} gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 44, position: [-4, 2, -6] }}>
           <Scene3D t={t} frame={frame} scId={sc.id} u={u} speaking={speaking} />

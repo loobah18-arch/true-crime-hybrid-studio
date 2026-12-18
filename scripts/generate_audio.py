@@ -200,6 +200,7 @@ def main():
         "title": story["title"],
         "case_tag": story["case_tag"],
         "setting": story.get("setting", "modern"),
+        "cast": story.get("cast", {}),
         "fps": story["fps"],
         "width": story["width"],
         "height": story["height"],
