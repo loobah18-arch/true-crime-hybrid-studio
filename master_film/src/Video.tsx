@@ -451,6 +451,7 @@ const VictorianStreet: React.FC<{ scroll: number }> = ({ scroll }) => (
 
 const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; speaking: boolean }> = ({ t, frame, scId, u, speaking }) => {
   const { camera } = useThree();
+  const victorian = ((tl as any).setting ?? 'modern') === 'victorian';
   const siren = Math.sin(t * 14);
   const redCol = victorian ? '#ffb45e' : siren > 0 ? '#ff2b3a' : '#2b8aff';
 
@@ -461,7 +462,6 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
   const skyMap = useMemo(() => paintedNightSkyTex(), []);
   const sign1 = useMemo(() => hwySignTex('E1 WHITECHAPEL', 'SPEED LIMIT 55'), []);
   const sign2 = useMemo(() => hwySignTex('WHITECHAPEL', 'MILEPOST 10'), []);
-  const victorian = ((tl as any).setting ?? 'modern') === 'victorian';
   const cobbleMap = useMemo(() => cobbleTex(), []);
 
   // Camera NEVER stops moving — and stays strictly clear of the cruiser taillight in Scene 3!
