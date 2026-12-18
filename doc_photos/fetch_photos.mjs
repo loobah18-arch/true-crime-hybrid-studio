@@ -7,6 +7,17 @@ export function isAllowedLicense(lic = '') {
   return ALLOWED_LICENSE_RE.test(String(lic || ''));
 }
 
+// Wikimedia's CDN occasionally answers 429 under load; back off and retry instead of failing the render.
+async function fetchRetry(url, init, tries = 4) {
+  let res;
+  for (let i = 0; i < tries; i++) {
+    res = await fetch(url, init);
+    if (res.ok || (res.status !== 429 && res.status < 500)) return res;
+    await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+  }
+  return res;
+}
+
 export async function fetchCasePhotos(photos = [], outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   const results = {};
@@ -23,7 +34,7 @@ export async function fetchCasePhotos(photos = [], outDir) {
         iiprop: 'url|extmetadata|mime',
         iiurlwidth: '1280',
       });
-      const res = await fetch(apiUrl, {
+      const res = await fetchRetry(apiUrl, {
         headers: { 'User-Agent': 'TrueCrimeHybridStudio/1.0 (educational documentary pipeline)' },
         signal: AbortSignal.timeout(20000),
       });
@@ -36,7 +47,7 @@ export async function fetchCasePhotos(photos = [], outDir) {
         throw new Error(`Disallowed or missing license: ${lic || 'none'}`);
       }
       const imgUrl = info.thumburl || info.url;
-      const imgRes = await fetch(imgUrl, {
+      const imgRes = await fetchRetry(imgUrl, {
         headers: { 'User-Agent': 'TrueCrimeHybridStudio/1.0' },
         signal: AbortSignal.timeout(25000),
       });
