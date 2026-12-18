@@ -1,0 +1,69 @@
+{
+  "title": "Tulsa Bike Rally: Fight, Gun, Collapse",
+  "case_tag": "TULSA 2026 // BODYCAM",
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "edge_voice": "en-US-ChristopherNeural",
+  "setting": "modern",
+  "photos": [],
+  "scenes": [
+    {
+      "id": "rally_fight",
+      "engine": "real_footage",
+      "min_dur": 12.0,
+      "radio": "DISPATCH // CROWD CONTROL",
+      "location": "GREENWOOD & ARCHER, TULSA",
+      "cam": "BODYCAM 01",
+      "speed_range": [0, 0],
+      "text": "May 16, 2026, downtown Tulsa. A bike rally is supposed to be over - but thousands of people are still packed around Greenwood and Archer. Then the crowd suddenly rushes: a fight has broken out.",
+      "source_url": "https://www.youtube.com/watch?v=pml2yG_SuV0",
+      "keywords": ["fight"],
+      "start_hint": 300.0
+    },
+    {
+      "id": "gun_recovered",
+      "engine": "real_footage",
+      "min_dur": 13.0,
+      "radio": "OFFICER // SUBJECT ARMED",
+      "location": "DOWNTOWN TULSA",
+      "cam": "BODYCAM 02",
+      "speed_range": [0, 0],
+      "text": "Officers find a group of young men punching and kicking another one. One of them keeps clutching his waistband. An officer grabs him - and there is a handgun tucked inside. It had been reported stolen.",
+      "source_url": "https://www.youtube.com/watch?v=pml2yG_SuV0",
+      "keywords": ["gun"],
+      "start_hint": 340.0,
+      "teaser": true
+    },
+    {
+      "id": "collapse_carry",
+      "engine": "real_footage",
+      "min_dur": 16.0,
+      "radio": "OFFICER // MEDICAL EMERGENCY",
+      "location": "DOWNTOWN TULSA",
+      "cam": "BODYCAM 03",
+      "speed_range": [0, 0],
+      "text": "The crowd presses in around them. Then a sixteen-year-old collapses. Officers remove his handcuffs and check him. With the street too packed for paramedics, they carry him nearly half a mile to open ground. He is treated at a hospital, then booked on firearm charges.",
+      "source_url": "https://www.youtube.com/watch?v=pml2yG_SuV0",
+      "keywords": ["medical emergency"],
+      "start_hint": 690.0
+    },
+    {
+      "id": "briefing_3d",
+      "engine": "avatar_3d",
+      "min_dur": 12.0,
+      "radio": "CASE FILE // MAY 19, 2026",
+      "location": "TULSA, OKLAHOMA",
+      "cam": "3D BRIEFING",
+      "speed_range": [0, 0],
+      "text": "By May 19, the sixteen-year-old is out of the hospital and booked on firearm and resisting charges. The other teen, fifteen, is taken to a community intervention center for obstruction and curfew violations.",
+      "beats": [
+        {"line": "By May 19, the sixteen-year-old is out of the hospital", "kind": "3d"},
+        {"line": "and booked on firearm and resisting charges.", "kind": "card", "title": "BOOKED", "kicker": "MAY 19, 2026", "items": ["Possession of a firearm by a minor", "Possession of a stolen firearm", "Resisting"]},
+        {"line": "The other teen, fifteen,", "kind": "3d"},
+        {"line": "is taken to a community intervention center for obstruction and curfew violations.", "kind": "card", "title": "SECOND TEEN", "kicker": "AGE 15", "items": ["Obstruction", "Curfew violation", "Community intervention center"]}
+      ]
+    }
+  ],
+  "cast": {}
+}

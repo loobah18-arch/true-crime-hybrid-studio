@@ -135,15 +135,21 @@ def main():
         raise SystemExit("ffmpeg assemble failed")
     print(f"Wrote {out_mp4} ({fi} frames)")
 
-    # Automated 9:16 vertical Short teaser cut from C++ chase + PIT scenes!
-    s_start = next(s["start"] for s in scenes if s["id"] == "cpp_chase")
-    s_end = next(s["end"] for s in scenes if s["id"] == "cpp_pit")
+    # Automated 9:16 vertical Short teaser: scenes flagged "teaser", else the C++ chase + PIT
+    teaser = [s for s in scenes if s.get("teaser")]
+    if teaser:
+        s_start, s_end = teaser[0]["start"], teaser[-1]["end"]
+    else:
+        s_start = next(s["start"] for s in scenes if s["id"] == "cpp_chase")
+        s_end = next(s["end"] for s in scenes if s["id"] == "cpp_pit")
     dur = s_end - s_start
     font_opt = ""
     for fc in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"):
         if Path(fc).is_file():
             font_opt = f"fontfile={fc}:"
             break
+    # drawtext chokes on quotes/colons, so keep overlay text to plain characters
+    clean = lambda s: "".join(c for c in str(s) if c.isalnum() or c in " /.,!?-").strip()
     short_mp4 = out_dir / "true_crime_short_teaser.mp4"
     subprocess.run([
         ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
@@ -151,8 +157,8 @@ def main():
         "-vf",
         "crop=405:720:(iw-405)/2:0,scale=720:1280,"
         "drawbox=x=0:y=0:w=iw:h=136:color=black@0.80:t=fill,"
-        f"drawtext={font_opt}text='CHASE TO THE SUPREME COURT':fontcolor=#ffdc48:fontsize=36:x=(w-text_w)/2:y=44,"
-        f"drawtext={font_opt}text='SCOTT v. HARRIS — FULL VIDEO':fontcolor=white:fontsize=25:x=(w-text_w)/2:y=92",
+        f"drawtext={font_opt}text='{clean(tl.get('case_tag', 'TRUE CRIME'))}':fontcolor=#ffdc48:fontsize=36:x=(w-text_w)/2:y=44,"
+        f"drawtext={font_opt}text='{clean(tl.get('title', 'FULL EPISODE'))}':fontcolor=white:fontsize=25:x=(w-text_w)/2:y=92",
         "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "128k", str(short_mp4),
     ], check=True)
