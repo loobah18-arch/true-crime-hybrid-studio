@@ -139,7 +139,7 @@ jobs:
             if [ -f "$fc" ]; then FONT="fontfile=$fc:"; break; fi
           done
           ffmpeg -hide_banner -loglevel error -y -ss "$S0" -t "$DUR" -i out/true_crime_master_60s.mp4 \
-            -vf "crop=405:720:(iw-405)/2:0,scale=720:1280,drawbox=x=0:y=0:w=iw:h=136:color=black@0.80:t=fill,drawtext=${FONT}text='CHASE TO THE SUPREME COURT':fontcolor=#ffdc48:fontsize=36:x=(w-text_w)/2:y=44,drawtext=${FONT}text='SCOTT v. HARRIS — FULL VIDEO':fontcolor=white:fontsize=25:x=(w-text_w)/2:y=92" \
+            -vf "crop=405:720:(iw-405)/2:0,scale=720:1280,drawbox=x=0:y=0:w=iw:h=136:color=black@0.80:t=fill,drawtext=${FONT}text='THE HUNT FOR JACK THE RIPPER':fontcolor=#ffdc48:fontsize=36:x=(w-text_w)/2:y=44,drawtext=${FONT}text='WHITECHAPEL 1888 — FULL VIDEO':fontcolor=white:fontsize=25:x=(w-text_w)/2:y=92" \
             -c:v libx264 -preset fast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k out/true_crime_master_short_teaser.mp4
           ls -lh out/
       - name: Upload final master animated shorts videos
