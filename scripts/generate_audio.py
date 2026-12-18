@@ -66,6 +66,20 @@ def make_scene_words(text, t_start, t_end):
     return out
 
 
+def mix_bgm(mix, voice, env_v, bgm_path):
+    """Add the 10.2s story-track loop: -18 dB under the narrator while speaking, +6 dB in pauses."""
+    if not bgm_path.is_file():
+        return mix
+    bgm, bgm_sr = sf.read(str(bgm_path), dtype="float32", always_2d=True)
+    bgm = resample_linear(bgm.mean(axis=1), bgm_sr, MIX_SR)
+    bgm = np.tile(bgm, int(np.ceil(len(voice) / len(bgm))))[: len(voice)]
+    duck_bgm = 1.0 - 0.5 * np.minimum(env_v / 0.03, 1.0)
+    active = env_v > 0.02
+    ref = np.sqrt(np.mean(voice[active] ** 2)) if active.any() else np.sqrt(np.mean(voice ** 2))
+    bgm *= ref * 10 ** (-18 / 20) / (np.sqrt(np.mean((bgm * duck_bgm)[active] ** 2)) + 1e-9)
+    return mix + bgm * duck_bgm
+
+
 def main():
     root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
     story = json.loads((root / "case_story.json").read_text(encoding="utf-8"))
@@ -166,6 +180,7 @@ def main():
     env_v = np.convolve(np.abs(voice), np.ones(win, dtype=np.float32) / win, mode="same")
     duck = np.clip(1.0 - env_v * 3.2, 0.36, 1.0)
     mix = voice * 0.94 + (bed + fx) * duck
+    mix = mix_bgm(mix, voice, env_v, root / "assets" / "bgm" / "numbers_loop.wav")
     peak = float(np.max(np.abs(mix))) + 1e-6
     if peak > 0.95:
         mix *= 0.95 / peak

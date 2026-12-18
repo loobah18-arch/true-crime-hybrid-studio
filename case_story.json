@@ -1,6 +1,6 @@
 {
-  "title": "Scott v. Harris (2001-2007) — True Crime Hybrid 60s Preview",
-  "case_tag": "SCOTUS 550 U.S. 372 // COWETA COUNTY, GA",
+  "title": "Jack the Ripper (1888) — True Crime Hybrid 60s Preview",
+  "case_tag": "WHITECHAPEL 1888 // METROPOLITAN POLICE",
   "fps": 30,
   "width": 1280,
   "height": 720,
@@ -8,23 +8,23 @@
   "photos": [
     {
       "id": "coweta",
-      "file": "File:Coweta County Courthouse.jpg",
-      "caption": "Coweta County Courthouse — Newnan, Georgia (CC BY 2.0)"
+      "file": "File:Bucks-Row.jpg",
+      "caption": "Bucks Row, Whitechapel (Public domain)"
     },
     {
       "id": "gsp",
-      "file": "File:Georgia State Patrol Dodge Charger.jpg",
-      "caption": "Georgia State Patrol Cruiser (CC BY 2.0)"
+      "file": "File:DearBossletterJacktheRipper.jpg",
+      "caption": "'Dear Boss' letter signed Jack the Ripper (Public domain)"
     },
     {
       "id": "scotus",
-      "file": "File:US Supreme Court - corrected.jpg",
-      "caption": "U.S. Supreme Court Building (CC BY-SA 3.0)"
+      "file": "File:Penny Illustrated Paper - 6th October, 1888 - The Discovery in Berner Street.jpg",
+      "caption": "Penny Illustrated Paper, 6 October 1888 (Public domain)"
     },
     {
       "id": "scalia",
-      "file": "File:Antonin Scalia Official SCOTUS Portrait.jpg",
-      "caption": "Justice Antonin Scalia — Majority Opinion Author (Public domain)"
+      "file": "File:Frederick Abberline.jpg",
+      "caption": "Inspector Frederick Abberline, Metropolitan Police (Public domain)"
     }
   ],
   "scenes": [
@@ -32,61 +32,61 @@
       "id": "setup_photos",
       "engine": "doc_photo",
       "min_dur": 9.8,
-      "radio": "DISPATCH // SPEEDING STOP — 73 IN A 55",
-      "location": "COWETA COUNTY, GEORGIA — MARCH 2001",
+      "radio": "DISPATCH // BODY FOUND — WHITECHAPEL",
+      "location": "WHITECHAPEL, LONDON — AUGUST 1888",
       "cam": "CASE ARCHIVE 01",
-      "speed_range": [73, 73],
-      "text": "March 2001, Coweta County, Georgia. A deputy clocked a car doing 73 in a 55 zone—and sparked a chase that reached the U.S. Supreme Court."
+      "speed_range": [0, 0],
+      "text": "Autumn 1888, Whitechapel, London. Five women were murdered in the fog of the East End, and the press gave the killer a name that outlived them all: Jack the Ripper."
     },
     {
       "id": "avatar_stop",
       "engine": "avatar_3d",
       "min_dur": 10.0,
-      "radio": "DEPUTY SCOTT // VEHICLE REFUSING TO STOP",
-      "location": "TWO-LANE GEORGIA HIGHWAY — NIGHT",
+      "radio": "INSPECTOR ABBERLINE // MANHUNT",
+      "location": "EAST END — GAS-LIT ALLEYS",
       "cam": "3D RECON 01",
-      "speed_range": [0, 62],
-      "text": "Deputy Timothy Scott lit up his cruiser. Instead of pulling over, driver Victor Harris hit the gas and bolted down dark two-lane Georgia roads."
+      "speed_range": [0, 12],
+      "text": "Chief Inspector Frederick Abberline led the hunt through gas-lit alleys, while the Whitechapel Vigilance Committee patrolled the streets and hundreds of suspects were questioned."
     },
     {
       "id": "cpp_chase",
       "engine": "cpp_chase",
       "min_dur": 11.2,
-      "radio": "PURSUIT // 85+ MPH — ONCOMING TRAFFIC",
-      "location": "COWETA COUNTY BACK ROADS — 6 MIN",
-      "cam": "DASHCAM RECON",
-      "speed_range": [68, 92],
-      "text": "For six intense minutes and nearly ten miles, the pursuit tore past 85 miles an hour—weaving around oncoming traffic in the dark."
+      "radio": "SUSPECT LIST // 100+ NAMES",
+      "location": "WHITECHAPEL — AUTUMN OF TERROR",
+      "cam": "EAST END MANHUNT",
+      "speed_range": [12, 26],
+      "text": "Everyone seemed a suspect: a Polish barber, Aaron Kosminski; a schoolteacher, Montague Druitt; and a doctor, Francis Tumblety, who fled to America. None could be proven guilty."
     },
     {
       "id": "cpp_pit",
       "engine": "cpp_chase",
       "min_dur": 10.0,
-      "radio": "DEPUTY SCOTT // PUSH-BUMPER CONTACT",
-      "location": "HIGHWAY EMBANKMENT — MILE 10",
-      "cam": "REAR CHASE CAM",
-      "speed_range": [86, 0],
-      "text": "To stop the danger to bystanders, Deputy Scott bumped the rear of the fleeing car—sending it spinning off the road and ending the chase."
+      "radio": "EVIDENCE // 'FROM HELL' LETTER",
+      "location": "VIGILANCE COMMITTEE — OCT 1888",
+      "cam": "EVIDENCE CAM",
+      "speed_range": [26, 0],
+      "text": "'Dear Boss' was the letter that named him, and half a kidney arrived at the Vigilance Committee with the 'From Hell' note. The evidence was as lurid as the legend."
     },
     {
       "id": "scotus_photos",
       "engine": "doc_photo",
       "min_dur": 10.0,
-      "radio": "SUPREME COURT // 550 U.S. 372 (2007)",
-      "location": "WASHINGTON, D.C. — APRIL 30, 2007",
+      "radio": "MET POLICE // CASE UNSOLVED",
+      "location": "LONDON — 1888 TO PRESENT",
       "cam": "EVIDENCE PLATE",
       "speed_range": [0, 0],
-      "text": "Six years later, the dashcam video played before the U.S. Supreme Court. In an eight-to-one ruling, the justices called the maneuver lawful."
+      "text": "Commissioner Sir Charles Warren resigned after the Goulston Street graffito was wiped away. The murders were never solved, and the files remain open to this day."
     },
     {
       "id": "avatar_recap",
       "engine": "avatar_3d",
       "min_dur": 9.8,
-      "radio": "VERDICT // QUALIFIED IMMUNITY GRANTED",
-      "location": "LANDMARK PURSUIT PRECEDENT",
+      "radio": "VERDICT // NO ONE CHARGED",
+      "location": "THE COLDEST COLD CASE",
       "cam": "3D BRIEFING",
       "speed_range": [0, 0],
-      "text": "That single pursuit reshaped how police across America handle high-speed chases. Watch the full breakdown next—and subscribe for more real cases."
+      "text": "Jack the Ripper remains the coldest of cold cases. Watch the full breakdown next, and subscribe for more real cases."
     }
   ]
 }

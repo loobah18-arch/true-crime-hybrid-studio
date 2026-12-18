@@ -1,4 +1,4 @@
-# True Crime Hybrid Studio — *Scott v. Harris* (2001–2007)
+# True Crime Hybrid Studio — *Jack the Ripper* (1888)
 
 Free, phone-only, automated GitHub Actions true-crime pipeline combining:
 - **Voice & pacing (`local-3d-shorts-engine`):** Free `kokoro-onnx` narrator (`am_michael`) + crisp documentary pacing + police radio/siren/PIT foley (`-14 LUFS`).

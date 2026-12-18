@@ -284,8 +284,8 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
   const woodMap = useMemo(() => woodPlankTex(), []);
   const marbleMap = useMemo(() => marbleTex(), []);
   const skyMap = useMemo(() => paintedNightSkyTex(), []);
-  const sign1 = useMemo(() => hwySignTex('GA HWY 16', 'SPEED LIMIT 55'), []);
-  const sign2 = useMemo(() => hwySignTex('COWETA CO.', 'MILEPOST 10'), []);
+  const sign1 = useMemo(() => hwySignTex('E1 WHITECHAPEL', 'SPEED LIMIT 55'), []);
+  const sign2 = useMemo(() => hwySignTex('WHITECHAPEL', 'MILEPOST 10'), []);
 
   // Camera NEVER stops moving — and stays strictly clear of the cruiser taillight in Scene 3!
   let camPos: [number, number, number] = [-4.2, 2.2, -7.2];
@@ -632,12 +632,12 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
               <div style={{
                 display: 'inline-block', background: '#c92a35', color: '#fff',
                 fontFamily: 'monospace', fontWeight: 700, fontSize: 18, padding: '8px 18px', borderRadius: 6, marginBottom: 16,
-              }}>ARCHIVE CASE · MARCH 2001</div>
+              }}>ARCHIVE CASE · AUTUMN 1888</div>
               <div style={{ fontFamily: 'sans-serif', fontWeight: 900, fontSize: 64, color: '#fff', WebkitTextStroke: '3px #111', paintOrder: 'stroke fill' }}>
-                SCOTT v. HARRIS
+                JACK THE RIPPER
               </div>
               <div style={{ fontFamily: 'sans-serif', fontWeight: 700, fontSize: 28, color: '#ffdc48', marginTop: 6 }}>
-                Coweta County, Georgia → U.S. Supreme Court
+                Whitechapel, London → Unsolved to this day
               </div>
             </div>
             {/* Moved cleanly to bottom-right so 73 MPH badge NEVER overlaps! */}
@@ -645,7 +645,7 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
               position: 'absolute', right: 24, bottom: 102, background: 'rgba(8,12,20,0.84)',
               border: '1px solid rgba(160,185,215,0.4)', borderRadius: 6, padding: '7px 14px',
               color: '#dbe6f5', fontFamily: 'monospace', fontSize: 14,
-            }}>PHOTO: Coweta County Courthouse, Newnan GA (CC BY 2.0)</div>
+            }}>PHOTO: Bucks Row, Whitechapel (Public domain)</div>
           </>
         ) : (
           <>
@@ -659,21 +659,21 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
             }}>
               <Img src={staticFile('photos/gsp.jpg')} style={{ width: '100%', height: 390, objectFit: 'cover', borderRadius: 4, transform: `scale(1)` }} />
               <div style={{ color: '#222', fontFamily: 'monospace', fontWeight: 700, fontSize: 14, paddingTop: 8 }}>
-                Georgia State Patrol Cruiser — Wikimedia Commons (CC BY 2.0)
+                'Dear Boss' letter — Wikimedia Commons (Public domain)
               </div>
             </div>
             <div style={{
               position: 'absolute', right: 64, top: 140, width: 450, background: 'rgba(10,16,26,0.92)',
               border: '3px solid #f04848', borderRadius: 14, padding: '26px 30px',
             }}>
-              <div style={{ color: '#ff8a8a', fontFamily: 'monospace', fontWeight: 700, fontSize: 17 }}>RADAR LOG · INITIAL STOP</div>
+              <div style={{ color: '#ff8a8a', fontFamily: 'monospace', fontWeight: 700, fontSize: 17 }}>POLICE FILE · CANONICAL VICTIMS</div>
               <div style={{ color: '#ff4e4e', fontFamily: 'monospace', fontWeight: 900, fontSize: 80, lineHeight: 1.05, margin: '8px 0' }}>
-                {Math.round(lerp(55, 73, smooth(min1(su * 2.0))))} MPH
+                {Math.round(lerp(1, 5, smooth(min1(su * 2.0))))}
               </div>
               <div style={{ color: '#e2eaf5', fontFamily: 'monospace', fontSize: 18, lineHeight: 1.6 }}>
-                POSTED LIMIT: 55 MPH<br />
-                <span style={{ color: '#ffdc48' }}>VIOLATION: +18 OVER LIMIT</span><br />
-                <span style={{ color: '#ff7070' }}>OUTCOME: DID NOT STOP</span>
+                ARRESTED: NO ONE<br />
+                <span style={{ color: '#ffdc48' }}>SUSPECTS: 100+</span><br />
+                <span style={{ color: '#ff7070' }}>STATUS: UNSOLVED</span>
               </div>
             </div>
           </>
@@ -697,14 +697,14 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
         position: 'absolute', left: 64, top: 108, width: 690, background: 'rgba(12,18,30,0.92)',
         border: '3px solid #d4af37', borderRadius: 14, padding: '28px 34px',
       }}>
-        <div style={{ color: '#eeca5c', fontFamily: 'monospace', fontWeight: 700, fontSize: 17 }}>U.S. SUPREME COURT · APRIL 30, 2007</div>
-        <div style={{ color: '#fff', fontFamily: 'sans-serif', fontWeight: 900, fontSize: 48, marginTop: 8 }}>SCOTT v. HARRIS</div>
+        <div style={{ color: '#eeca5c', fontFamily: 'monospace', fontWeight: 700, fontSize: 17 }}>CENTRAL NEWS AGENCY · SEPTEMBER 1888</div>
+        <div style={{ color: '#fff', fontFamily: 'sans-serif', fontWeight: 900, fontSize: 48, marginTop: 8 }}>JACK THE RIPPER</div>
         <div style={{ color: '#a8cdf2', fontFamily: 'sans-serif', fontWeight: 700, fontSize: 22, marginBottom: 18 }}>
-          550 U.S. 372 · Fourth Amendment Precedent
+          The Whitechapel Murders · Unsolved 1888
         </div>
         <div style={{ borderTop: '2px solid rgba(130,155,190,0.35)', paddingTop: 14, color: '#e8eef7', fontFamily: 'sans-serif', fontSize: 21, lineHeight: 1.55 }}>
-          <b>Majority Opinion:</b> Justice Antonin Scalia<br />
-          <b>Sole Dissent:</b> Justice John Paul Stevens
+          <b>Lead Inspector:</b> Frederick Abberline<br />
+          <b>Commissioner:</b> Sir Charles Warren (resigned)
         </div>
         {stampPop > 0 && (
           <div style={{
@@ -712,7 +712,7 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
             borderRadius: 10, padding: '12px 26px', color: '#fff', fontFamily: 'sans-serif',
             fontWeight: 900, fontSize: 30, transform: `scale(${lerp(1.38, 1.0, stampPop)})`,
           }}>
-            8–1 RULING: LAWFUL
+            CASE UNSOLVED
           </div>
         )}
       </div>
@@ -722,14 +722,14 @@ const DocPhotoScene: React.FC<{ scId: string; u: number }> = ({ scId, u }) => {
       }}>
         <Img src={staticFile('photos/scalia.jpg')} style={{ width: '100%', height: 420, objectFit: 'cover', objectPosition: '50% 18%', transform: `scale(${lerp(1.0, 1.08, u)})` }} />
         <div style={{ background: 'rgba(10,14,22,0.9)', color: '#eef2f8', fontFamily: 'monospace', fontSize: 13, textAlign: 'center', padding: 8 }}>
-          Justice Antonin Scalia (Public domain)
+          Frederick Abberline (Public domain)
         </div>
       </div>
       <div style={{
         position: 'absolute', right: 24, bottom: 102, background: 'rgba(8,12,20,0.84)',
         border: '1px solid rgba(160,185,215,0.4)', borderRadius: 6, padding: '7px 14px',
         color: '#dbe6f5', fontFamily: 'monospace', fontSize: 14,
-      }}>PHOTO: U.S. Supreme Court Building (CC BY-SA 3.0)</div>
+      }}>PHOTO: Penny Illustrated Paper, 6 Oct 1888 (Public domain)</div>
     </AbsoluteFill>
   );
 };
