@@ -110,10 +110,26 @@ def main():
 
         t_spoken_start = cursor + lead_pad / MIX_SR
         t_spoken_end = cursor + end_copy / MIX_SR
-        words_all.extend(make_scene_words(sc["text"], t_spoken_start, t_spoken_end))
+        scene_words = make_scene_words(sc["text"], t_spoken_start, t_spoken_end)
+        words_all.extend(scene_words)
+
+        # Time each narration beat (declared in case_story.json) against its words
+        beats = []
+        wi = 0
+        for b in sc.get("beats", []):
+            n = len(str(b.get("line", "")).split())
+            if n == 0 or wi >= len(scene_words):
+                continue
+            beats.append({
+                **b,
+                "start": round(scene_words[wi]["s"], 3),
+                "end": round(scene_words[min(wi + n - 1, len(scene_words) - 1)]["e"], 3),
+            })
+            wi += n
 
         scenes_meta.append({
             **sc,
+            "beats": beats,
             "index": idx,
             "start": round(cursor, 3),
             "end": round(cursor + target_dur, 3),

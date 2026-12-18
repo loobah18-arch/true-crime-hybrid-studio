@@ -69,7 +69,28 @@
         0,
         4
       ],
-      "text": "Chief Inspector Frederick Abberline led the hunt through gas-lit alleys, while the Whitechapel Vigilance Committee patrolled the streets and hundreds of suspects were questioned."
+      "text": "Chief Inspector Frederick Abberline led the hunt through gas-lit alleys, while the Whitechapel Vigilance Committee patrolled the streets and hundreds of suspects were questioned.",
+      "beats": [
+        {
+          "line": "Chief Inspector Frederick Abberline led the hunt through gas-lit alleys,",
+          "kind": "3d"
+        },
+        {
+          "line": "while the Whitechapel Vigilance Committee patrolled the streets",
+          "kind": "card",
+          "title": "THE VIGILANCE COMMITTEE",
+          "kicker": "LONDON · 1888",
+          "items": [
+            "Citizen street patrols",
+            "Reward offered for the killer",
+            "Led by George Lusk"
+          ]
+        },
+        {
+          "line": "and hundreds of suspects were questioned.",
+          "kind": "3d"
+        }
+      ]
     },
     {
       "id": "cpp_chase",
@@ -82,7 +103,37 @@
         6,
         10
       ],
-      "text": "Everyone seemed a suspect: a Polish barber, Aaron Kosminski; a schoolteacher, Montague Druitt; and a doctor, Francis Tumblety, who fled to America. None could be proven guilty."
+      "text": "Everyone seemed a suspect: a Polish barber, Aaron Kosminski; a schoolteacher, Montague Druitt; and a doctor, Francis Tumblety, who fled to America. None could be proven guilty.",
+      "beats": [
+        {
+          "line": "Everyone seemed a suspect:",
+          "kind": "3d"
+        },
+        {
+          "line": "a Polish barber, Aaron Kosminski; a schoolteacher, Montague Druitt;",
+          "kind": "card",
+          "title": "THE SUSPECTS",
+          "kicker": "NO. 01",
+          "items": [
+            "Aaron Kosminski · Polish barber",
+            "Montague Druitt · schoolteacher"
+          ]
+        },
+        {
+          "line": "and a doctor, Francis Tumblety, who fled to America.",
+          "kind": "card",
+          "title": "THE SUSPECTS",
+          "kicker": "NO. 02",
+          "items": [
+            "Francis Tumblety · doctor",
+            "Fled to America"
+          ]
+        },
+        {
+          "line": "None could be proven guilty.",
+          "kind": "3d"
+        }
+      ]
     },
     {
       "id": "cpp_pit",
@@ -95,7 +146,31 @@
         10,
         0
       ],
-      "text": "'Dear Boss' was the letter that named him, and half a kidney arrived at the Vigilance Committee with the 'From Hell' note. The evidence was as lurid as the legend."
+      "text": "'Dear Boss' was the letter that named him, and half a kidney arrived at the Vigilance Committee with the 'From Hell' note. The evidence was as lurid as the legend.",
+      "beats": [
+        {
+          "line": "'Dear Boss' was the letter that named him,",
+          "kind": "photo",
+          "photo": "gsp",
+          "kicker": "EVIDENCE 01",
+          "caption": "'Dear Boss' - the letter that named him"
+        },
+        {
+          "line": "and half a kidney arrived at the Vigilance Committee with the 'From Hell' note.",
+          "kind": "card",
+          "title": "THE 'FROM HELL' LETTER",
+          "kicker": "EVIDENCE 02",
+          "items": [
+            "Half a kidney enclosed",
+            "Sent to George Lusk",
+            "Signed 'From Hell'"
+          ]
+        },
+        {
+          "line": "The evidence was as lurid as the legend.",
+          "kind": "3d"
+        }
+      ]
     },
     {
       "id": "scotus_photos",
@@ -139,7 +214,24 @@
         0,
         0
       ],
-      "text": "Jack the Ripper remains the coldest of cold cases. Watch the full breakdown next, and subscribe for more real cases."
+      "text": "Jack the Ripper remains the coldest of cold cases. Watch the full breakdown next, and subscribe for more real cases.",
+      "beats": [
+        {
+          "line": "Jack the Ripper remains the coldest of cold cases.",
+          "kind": "3d"
+        },
+        {
+          "line": "Watch the full breakdown next, and subscribe for more real cases.",
+          "kind": "card",
+          "title": "JACK THE RIPPER",
+          "kicker": "THE WHITECHAPEL MURDERS · 1888",
+          "items": [
+            "Full breakdown next",
+            "Subscribe for more real cases"
+          ],
+          "stamp": "CASE UNSOLVED"
+        }
+      ]
     }
   ],
   "cast": {

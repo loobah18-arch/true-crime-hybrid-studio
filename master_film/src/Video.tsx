@@ -470,7 +470,7 @@ const VictorianStreet: React.FC<{ scroll: number }> = ({ scroll }) => (
   </>
 );
 
-const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; speaking: boolean }> = ({ t, frame, scId, u, speaking }) => {
+const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; speaking: boolean; shot: number }> = ({ t, frame, scId, u, speaking, shot }) => {
   const { camera } = useThree();
   const victorian = ((tl as any).setting ?? 'modern') === 'victorian';
   const lookLead = (base: CharSpec) => ({ ...base, ...castLook('lead', victorian ? 'inspector' : 'deputy') });
@@ -508,6 +508,11 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
     // avatar_recap — crisp Supreme Court briefing hall framing all 3 characters clearly!
     camPos = [Math.sin((u - 0.5) * 0.85) * 3.1, lerp(2.05, 1.9, smooth(u)), lerp(-5.8, -5.0, smooth(u))];
     camLook = [0, 1.45, 2.0];
+  }
+  // Each 3D beat gets its own framing so cuts land on narration changes
+  if (shot > 0) {
+    camPos = [camPos[0] + Math.sin(shot * 2.1) * 1.1, camPos[1] + (shot % 2) * 0.4, camPos[2] - (shot % 2) * 1.2];
+    camLook = [camLook[0] + Math.cos(shot * 1.7) * 0.7, camLook[1] + (shot % 2) * 0.15, camLook[2]];
   }
   camera.position.set(...camPos);
   camera.lookAt(...camLook);
@@ -1088,6 +1093,67 @@ const DocPhotoScene: React.FC<{ sc: any; u: number }> = ({ sc, u }) => {
 
 const min1 = (v: number) => Math.min(1, Math.max(0, v));
 
+// Documentary cutaways that replace the 3D shot for a narration beat: a case-file card or an archival photo.
+const GraphicBeat: React.FC<{ beat: any; t: number }> = ({ beat, t }) => {
+  const u = clamp((t - beat.start) / Math.max(0.01, beat.end - beat.start));
+  const inU = smooth(clamp(u / 0.18));
+  if (beat.kind === 'photo') {
+    return (
+      <AbsoluteFill style={{ background: '#0c121e', overflow: 'hidden' }}>
+        <Img
+          src={staticFile(`photos/${beat.photo}.jpg`)}
+          style={{
+            width: '100%', height: '100%', objectFit: 'cover',
+            transform: `scale(${lerp(1.06, 1.18, u)}) translateX(${lerp(14, -14, u)}px)`,
+            filter: 'brightness(0.55) contrast(1.12)',
+          }}
+        />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(6,9,15,0.92) 0%, rgba(6,9,15,0.15) 45%, rgba(6,9,15,0.4) 100%)' }} />
+        <div style={{ position: 'absolute', left: 70, bottom: 150, transform: `translateY(${lerp(26, 0, inU)}px)`, opacity: inU }}>
+          {beat.kicker && (
+            <div style={{ display: 'inline-block', background: '#c92a35', color: '#fff', fontFamily: 'monospace', fontWeight: 700, fontSize: 16, padding: '7px 16px', borderRadius: 5, marginBottom: 14 }}>
+              {beat.kicker}
+            </div>
+          )}
+          <div style={{ fontFamily: 'sans-serif', fontWeight: 900, fontSize: 54, color: '#fff', WebkitTextStroke: '2px #101418', paintOrder: 'stroke fill', maxWidth: 1000 }}>
+            {beat.caption}
+          </div>
+        </div>
+      </AbsoluteFill>
+    );
+  }
+  return (
+    <AbsoluteFill style={{ background: 'radial-gradient(circle at 70% 30%, #1b2434 0%, #0a0e15 62%)', overflow: 'hidden' }}>
+      <div style={{
+        position: 'absolute', left: 90, top: 120, width: 1100, background: '#101925',
+        border: '2px solid #2c3f58', borderRadius: 14, padding: '38px 46px',
+        boxShadow: '0 24px 70px rgba(0,0,0,0.6)', transform: `translateY(${lerp(30, 0, inU)}px)`, opacity: inU,
+      }}>
+        <div style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 20, color: '#7fb4e8', letterSpacing: 2 }}>{beat.kicker}</div>
+        <div style={{ fontFamily: 'sans-serif', fontWeight: 900, fontSize: 64, color: '#fff', margin: '10px 0 22px' }}>{beat.title}</div>
+        {(beat.items ?? []).map((it: string, i: number) => (
+          <div key={i} style={{
+            display: 'flex', alignItems: 'baseline', gap: 18, padding: '12px 0',
+            borderTop: '1px solid rgba(120,150,190,0.22)',
+            opacity: smooth(clamp((u - 0.12 - i * 0.1) / 0.15)),
+          }}>
+            <span style={{ fontFamily: 'monospace', fontWeight: 900, fontSize: 26, color: '#e3b64f' }}>{String(i + 1).padStart(2, '0')}</span>
+            <span style={{ fontFamily: 'sans-serif', fontWeight: 700, fontSize: 34, color: '#e8eef7' }}>{it}</span>
+          </div>
+        ))}
+        {beat.stamp && (
+          <div style={{
+            display: 'inline-block', marginTop: 24, border: '3px solid #ff5a63', color: '#ff5a63',
+            borderRadius: 8, padding: '10px 24px', fontFamily: 'sans-serif', fontWeight: 900, fontSize: 30,
+            transform: `rotate(-4deg) scale(${lerp(1.3, 1, smooth(clamp((u - 0.3) / 0.15)))})`,
+            opacity: smooth(clamp((u - 0.3) / 0.15)),
+          }}>{beat.stamp}</div>
+        )}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const Video: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / tl.fps;
@@ -1108,19 +1174,36 @@ export const Video: React.FC = () => {
   const sp0 = sc.speed_range[0], sp1 = sc.speed_range[1];
   const spd = Math.round(sp0 + (sp1 - sp0) * u);
 
+  // Narration beats: the last beat that started stays on screen until the next one
+  const beats: any[] = (sc as any).beats ?? [];
+  let beat: any = null;
+  for (const b of beats) if (t >= b.start) beat = b;
+  const graphic = Boolean(beat && (beat.kind === 'card' || beat.kind === 'photo'));
+  let shot = 0;
+  for (const b of beats) {
+    if (b === beat) break;
+    if ((b.kind ?? '3d') === '3d') shot++;
+  }
+
   return (
     <AbsoluteFill style={{ backgroundColor: '#0b101c' }}>
-      {isDoc ? (
+      {graphic ? (
+        <GraphicBeat beat={beat} t={t} />
+      ) : isDoc ? (
         <DocPhotoScene sc={sc} u={u} />
       ) : (
         <ThreeCanvas width={tl.width} height={tl.height} dpr={1} gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 44, position: [-4, 2, -6] }}>
-          <Scene3D t={t} frame={frame} scId={sc.id} u={u} speaking={speaking} />
+          <Scene3D t={t} frame={frame} scId={sc.id} u={u} speaking={speaking} shot={shot} />
         </ThreeCanvas>
       )}
 
+      {/* Film grade: vignette + slight top/bottom falloff */}
+      <AbsoluteFill style={{ pointerEvents: 'none', background: 'radial-gradient(ellipse at center, rgba(0,0,0,0) 52%, rgba(0,0,0,0.45) 100%)' }} />
+      <AbsoluteFill style={{ pointerEvents: 'none', background: 'linear-gradient(180deg, rgba(8,10,18,0.28), rgba(0,0,0,0) 18%, rgba(0,0,0,0) 82%, rgba(8,10,18,0.38))' }} />
+
       {/* Comic white speed lines during fast chase & PIT! */}
-      {sc.id === 'cpp_chase' && <SpeedLines t={t} intensity={1.0} />}
-      {sc.id === 'cpp_pit' && u < 0.42 && <SpeedLines t={t} intensity={0.7} />}
+      {!graphic && sc.id === 'cpp_chase' && <SpeedLines t={t} intensity={1.0} />}
+      {!graphic && sc.id === 'cpp_pit' && u < 0.42 && <SpeedLines t={t} intensity={0.7} />}
 
       {/* Unified top true-crime radio bar */}
       <div style={{
@@ -1140,7 +1223,7 @@ export const Video: React.FC = () => {
       </div>
 
       {/* Bottom-left speed telemetry badge (never overlaps photo credit!) */}
-      {(sp0 > 0 || sp1 > 0) && (
+      {!graphic && (sp0 > 0 || sp1 > 0) && (
         <div style={{
           position: 'absolute', left: 24, bottom: 102, background: 'rgba(10,16,26,0.88)',
           border: `2px solid ${spd >= 85 ? '#ff5252' : '#73aae1'}`, borderRadius: 8,
@@ -1150,7 +1233,7 @@ export const Video: React.FC = () => {
       )}
 
       {/* Exact master-animated-shorts bold popping single-word caption */}
-      {activeW && t <= activeW.e + 0.35 && (
+      {!graphic && activeW && t <= activeW.e + 0.35 && (
         <div style={{ position: 'absolute', left: 40, right: 40, bottom: 84, textAlign: 'center', pointerEvents: 'none' }}>
           <span style={{
             display: 'inline-block',
