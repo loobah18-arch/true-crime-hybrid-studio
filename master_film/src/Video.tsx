@@ -335,8 +335,8 @@ const GasLamp: React.FC<{ pos: [number, number, number] }> = ({ pos }) => (
   </group>
 );
 
-const Horse: React.FC<{ pos: [number, number, number]; gallop: number }> = ({ pos, gallop }) => (
-  <group position={pos}>
+const Horse: React.FC<{ pos: [number, number, number]; gallop: number; scale?: number }> = ({ pos, gallop, scale = 1 }) => (
+  <group position={pos} scale={[scale, scale, scale]}>
     <mesh position={[0, 1.25, 0]}>
       <boxGeometry args={[0.62, 0.66, 1.55]} />
       <meshStandardMaterial color="#5a3d27" roughness={0.85} />
@@ -379,9 +379,9 @@ const HansomCab: React.FC<{ pos: [number, number, number]; spin: number; gallop:
   const wood = useMemo(() => woodPlankTex(), []);
   return (
     <group position={pos}>
-      <Horse pos={[0, 0, 2.75]} gallop={gallop} />
-      <mesh position={[0, 0.85, 1.5]}>
-        <boxGeometry args={[0.08, 0.08, 2.2]} />
+      <Horse pos={[0, 0, 3.2]} gallop={gallop} scale={1.18} />
+      <mesh position={[0, 0.85, 1.7]}>
+        <boxGeometry args={[0.08, 0.08, 2.8]} />
         <meshStandardMaterial color="#1a1c22" />
       </mesh>
       <mesh position={[0, 1.35, -0.15]}>
