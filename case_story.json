@@ -5,6 +5,7 @@
   "width": 1280,
   "height": 720,
   "voice": "am_michael",
+  "setting": "victorian",
   "photos": [
     {
       "id": "coweta",
@@ -35,7 +36,10 @@
       "radio": "DISPATCH // BODY FOUND — WHITECHAPEL",
       "location": "WHITECHAPEL, LONDON — AUGUST 1888",
       "cam": "CASE ARCHIVE 01",
-      "speed_range": [0, 0],
+      "speed_range": [
+        0,
+        0
+      ],
       "text": "Autumn 1888, Whitechapel, London. Five women were murdered in the fog of the East End, and the press gave the killer a name that outlived them all: Jack the Ripper."
     },
     {
@@ -45,7 +49,10 @@
       "radio": "INSPECTOR ABBERLINE // MANHUNT",
       "location": "EAST END — GAS-LIT ALLEYS",
       "cam": "3D RECON 01",
-      "speed_range": [0, 12],
+      "speed_range": [
+        0,
+        4
+      ],
       "text": "Chief Inspector Frederick Abberline led the hunt through gas-lit alleys, while the Whitechapel Vigilance Committee patrolled the streets and hundreds of suspects were questioned."
     },
     {
@@ -55,7 +62,10 @@
       "radio": "SUSPECT LIST // 100+ NAMES",
       "location": "WHITECHAPEL — AUTUMN OF TERROR",
       "cam": "EAST END MANHUNT",
-      "speed_range": [12, 26],
+      "speed_range": [
+        6,
+        10
+      ],
       "text": "Everyone seemed a suspect: a Polish barber, Aaron Kosminski; a schoolteacher, Montague Druitt; and a doctor, Francis Tumblety, who fled to America. None could be proven guilty."
     },
     {
@@ -65,7 +75,10 @@
       "radio": "EVIDENCE // 'FROM HELL' LETTER",
       "location": "VIGILANCE COMMITTEE — OCT 1888",
       "cam": "EVIDENCE CAM",
-      "speed_range": [26, 0],
+      "speed_range": [
+        10,
+        0
+      ],
       "text": "'Dear Boss' was the letter that named him, and half a kidney arrived at the Vigilance Committee with the 'From Hell' note. The evidence was as lurid as the legend."
     },
     {
@@ -75,7 +88,10 @@
       "radio": "MET POLICE // CASE UNSOLVED",
       "location": "LONDON — 1888 TO PRESENT",
       "cam": "EVIDENCE PLATE",
-      "speed_range": [0, 0],
+      "speed_range": [
+        0,
+        0
+      ],
       "text": "Commissioner Sir Charles Warren resigned after the Goulston Street graffito was wiped away. The murders were never solved, and the files remain open to this day."
     },
     {
@@ -85,7 +101,10 @@
       "radio": "VERDICT // NO ONE CHARGED",
       "location": "THE COLDEST COLD CASE",
       "cam": "3D BRIEFING",
-      "speed_range": [0, 0],
+      "speed_range": [
+        0,
+        0
+      ],
       "text": "Jack the Ripper remains the coldest of cold cases. Watch the full breakdown next, and subscribe for more real cases."
     }
   ]

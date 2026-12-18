@@ -4,7 +4,7 @@ import { ThreeCanvas } from '@remotion/three';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { charTexture, CharSpec, CH, CW, PX, setFrame, setLook, Eyes, Mouth } from './draw';
-import { asphaltTex, grassFieldTex, woodPlankTex, marbleTex, hwySignTex, paintedNightSkyTex } from './env';
+import { asphaltTex, grassFieldTex, woodPlankTex, marbleTex, hwySignTex, paintedNightSkyTex, cobbleTex, brickTex } from './env';
 import tl from './timeline.json';
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -274,10 +274,185 @@ const HorizonHills: React.FC = () => (
   </group>
 );
 
+// ---------- Victorian London set (1888 case): brick terraces, gas lamps, hansom cab ----------
+const Terrace: React.FC<{ side: -1 | 1; z: number; h?: number }> = ({ side, z, h = 8.5 }) => {
+  const brick = useMemo(() => brickTex(), []);
+  const zw = 16;
+  const lit = (n: number) => (n + Math.abs(Math.round(z))) % 4 !== 0;
+  return (
+    <group position={[side * 11.5, 0, z]}>
+      <mesh position={[0, h / 2, 0]}>
+        <boxGeometry args={[6, h, zw]} />
+        <meshStandardMaterial map={brick} roughness={0.96} />
+      </mesh>
+      <mesh position={[0, h + 0.45, 0]}>
+        <boxGeometry args={[6.5, 0.45, zw + 0.3]} />
+        <meshStandardMaterial color="#1c1f26" roughness={0.8} />
+      </mesh>
+      <mesh position={[side * -1.2, h + 1.25, -zw / 2 + 3]}>
+        <boxGeometry args={[0.9, 1.6, 1.2]} />
+        <meshStandardMaterial map={brick} roughness={0.95} />
+      </mesh>
+      {[0, 1, 2].map((r) =>
+        [0, 1, 2, 3].map((c) => (
+          <mesh key={`${r}-${c}`} position={[side * -3.01, 1.8 + r * 2.4, -zw / 2 + 2.4 + c * 4.0]} rotation={[0, (side * -Math.PI) / 2, 0]}>
+            <planeGeometry args={[1.15, 1.7]} />
+            <meshBasicMaterial color={lit(r * 4 + c) ? '#f2c274' : '#0c1016'} />
+          </mesh>
+        )),
+      )}
+      <mesh position={[side * -3.02, 1.2, zw / 2 - 1.8]} rotation={[0, (side * -Math.PI) / 2, 0]}>
+        <planeGeometry args={[1.1, 2.4]} />
+        <meshBasicMaterial color="#08090c" />
+      </mesh>
+    </group>
+  );
+};
+
+const GasLamp: React.FC<{ pos: [number, number, number] }> = ({ pos }) => (
+  <group position={pos}>
+    <mesh position={[0, 0.2, 0]}>
+      <cylinderGeometry args={[0.26, 0.34, 0.4, 8]} />
+      <meshStandardMaterial color="#14151a" roughness={0.7} />
+    </mesh>
+    <mesh position={[0, 2.0, 0]}>
+      <cylinderGeometry args={[0.07, 0.12, 4.0, 8]} />
+      <meshStandardMaterial color="#14151a" roughness={0.6} metalness={0.3} />
+    </mesh>
+    <mesh position={[0, 4.2, 0]}>
+      <boxGeometry args={[0.5, 0.66, 0.5]} />
+      <meshBasicMaterial color="#ffd27a" />
+    </mesh>
+    <mesh position={[0, 4.62, 0]}>
+      <coneGeometry args={[0.44, 0.42, 4]} />
+      <meshStandardMaterial color="#14151a" roughness={0.6} />
+    </mesh>
+    <mesh position={[0, 3.86, 0]}>
+      <boxGeometry args={[0.58, 0.08, 0.58]} />
+      <meshStandardMaterial color="#14151a" />
+    </mesh>
+    <pointLight position={[0, 4.15, 0]} intensity={9} distance={13} color="#ffbe66" />
+  </group>
+);
+
+const Horse: React.FC<{ pos: [number, number, number]; gallop: number }> = ({ pos, gallop }) => (
+  <group position={pos}>
+    <mesh position={[0, 1.25, 0]}>
+      <boxGeometry args={[0.62, 0.66, 1.55]} />
+      <meshStandardMaterial color="#2a1f18" roughness={0.85} />
+    </mesh>
+    <mesh position={[0, 1.72, 0.85]} rotation={[0.55, 0, 0]}>
+      <boxGeometry args={[0.34, 0.8, 0.38]} />
+      <meshStandardMaterial color="#2a1f18" roughness={0.85} />
+    </mesh>
+    <mesh position={[0, 2.08, 1.2]}>
+      <boxGeometry args={[0.3, 0.32, 0.62]} />
+      <meshStandardMaterial color="#2a1f18" roughness={0.85} />
+    </mesh>
+    <mesh position={[0.1, 2.28, 1.02]} rotation={[0, 0, 0.2]}>
+      <boxGeometry args={[0.08, 0.22, 0.08]} />
+      <meshStandardMaterial color="#241a14" />
+    </mesh>
+    <mesh position={[-0.1, 2.28, 1.02]} rotation={[0, 0, -0.2]}>
+      <boxGeometry args={[0.08, 0.22, 0.08]} />
+      <meshStandardMaterial color="#241a14" />
+    </mesh>
+    <mesh position={[0, 1.45, -0.85]} rotation={[-0.7, 0, 0]}>
+      <boxGeometry args={[0.14, 0.7, 0.14]} />
+      <meshStandardMaterial color="#1c1512" />
+    </mesh>
+    {[0, 1, 2, 3].map((i) => {
+      const ph = Math.sin(gallop + i * Math.PI * 0.5);
+      return (
+        <group key={i} position={[i % 2 === 0 ? 0.22 : -0.22, 0.92, i < 2 ? 0.55 : -0.55]} rotation={[ph * 0.55, 0, 0]}>
+          <mesh position={[0, -0.46, 0]}>
+            <boxGeometry args={[0.14, 0.92, 0.14]} />
+            <meshStandardMaterial color="#241a14" roughness={0.9} />
+          </mesh>
+        </group>
+      );
+    })}
+  </group>
+);
+
+const HansomCab: React.FC<{ pos: [number, number, number]; spin: number; gallop: number; driver: CharSpec; frame: number }> = ({ pos, spin, gallop, driver, frame }) => {
+  const wood = useMemo(() => woodPlankTex(), []);
+  return (
+    <group position={pos}>
+      <Horse pos={[0, 0, 2.75]} gallop={gallop} />
+      <mesh position={[0, 0.85, 1.5]}>
+        <boxGeometry args={[0.08, 0.08, 2.2]} />
+        <meshStandardMaterial color="#1a1c22" />
+      </mesh>
+      <mesh position={[0, 1.35, -0.15]}>
+        <boxGeometry args={[1.55, 1.5, 1.7]} />
+        <meshStandardMaterial color="#16181f" roughness={0.65} />
+      </mesh>
+      <mesh position={[0, 1.28, -0.15]}>
+        <boxGeometry args={[1.45, 1.0, 1.5]} />
+        <meshStandardMaterial map={wood} roughness={0.7} />
+      </mesh>
+      <mesh position={[0, 2.18, -0.15]}>
+        <boxGeometry args={[1.7, 0.16, 1.9]} />
+        <meshStandardMaterial color="#0f1116" roughness={0.7} />
+      </mesh>
+      <mesh position={[0, 2.0, -1.15]}>
+        <boxGeometry args={[1.0, 0.18, 0.7]} />
+        <meshStandardMaterial color="#1a1c22" />
+      </mesh>
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * 0.92, 0.85, -0.6]} rotation={[0, Math.PI / 2, 0]}>
+          <group rotation={[0, 0, spin]}>
+            <mesh>
+              <torusGeometry args={[0.82, 0.07, 6, 16]} />
+              <meshStandardMaterial color="#23262e" roughness={0.6} />
+            </mesh>
+            {[0, 1, 2, 3].map((k) => (
+              <mesh key={k} rotation={[0, 0, (k * Math.PI) / 4]}>
+                <boxGeometry args={[0.05, 1.6, 0.05]} />
+                <meshStandardMaterial color="#3a3f4a" />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      ))}
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * 0.82, 0.5, 1.35]} rotation={[0, Math.PI / 2, 0]}>
+          <group rotation={[0, 0, spin * 1.6]}>
+            <mesh>
+              <torusGeometry args={[0.46, 0.06, 6, 14]} />
+              <meshStandardMaterial color="#23262e" roughness={0.6} />
+            </mesh>
+          </group>
+        </group>
+      ))}
+      <LockedActor pos={[0, 2.2, -1.3]} spec={driver} frame={frame} scale={0.5} night />
+    </group>
+  );
+};
+
+const VictorianStreet: React.FC<{ scroll: number }> = ({ scroll }) => (
+  <>
+    {Array.from({ length: 7 }).map((_, i) => {
+      const z = -40 + i * 18 - (scroll % 18);
+      return (
+        <React.Fragment key={i}>
+          <Terrace side={-1} z={z} h={8 + ((i * 3) % 3)} />
+          <Terrace side={1} z={z + 9} h={7.5 + ((i * 5) % 3)} />
+        </React.Fragment>
+      );
+    })}
+    {Array.from({ length: 6 }).map((_, i) => {
+      const z = -30 + i * 14 - ((scroll * 1.2) % 28);
+      return <GasLamp key={i} pos={[i % 2 === 0 ? -7.4 : 7.4, 0, z]} />;
+    })}
+  </>
+);
+
 const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; speaking: boolean }> = ({ t, frame, scId, u, speaking }) => {
   const { camera } = useThree();
   const siren = Math.sin(t * 14);
-  const redCol = siren > 0 ? '#ff2b3a' : '#2b8aff';
+  const redCol = victorian ? '#ffb45e' : siren > 0 ? '#ff2b3a' : '#2b8aff';
 
   const roadMap = useMemo(() => asphaltTex(), []);
   const grassMap = useMemo(() => grassFieldTex(), []);
@@ -286,6 +461,8 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
   const skyMap = useMemo(() => paintedNightSkyTex(), []);
   const sign1 = useMemo(() => hwySignTex('E1 WHITECHAPEL', 'SPEED LIMIT 55'), []);
   const sign2 = useMemo(() => hwySignTex('WHITECHAPEL', 'MILEPOST 10'), []);
+  const victorian = ((tl as any).setting ?? 'modern') === 'victorian';
+  const cobbleMap = useMemo(() => cobbleTex(), []);
 
   // Camera NEVER stops moving — and stays strictly clear of the cruiser taillight in Scene 3!
   let camPos: [number, number, number] = [-4.2, 2.2, -7.2];
@@ -393,6 +570,105 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
     headRot: Math.sin(t * 1.5) * 0.04,
   };
 
+  // Victorian cast (1888 case): constable with lantern, fleeing suspect, cab driver, coroner
+  const constableRun = scId === 'cpp_chase' || scId === 'cpp_pit';
+  const stride = Math.sin(t * 9.0);
+  const constableSpec: CharSpec = {
+    coat: '#22293a',
+    trousers: '#1a1f2b',
+    accent: '#b08a3e',
+    hat: 'bowler',
+    hatCol: '#12141a',
+    outfit: 'greatcoat',
+    mustache: true,
+    headShape: 'squircle',
+    bodyShape: 'bean',
+    eyes: blinkEyes('dot', frame, 11),
+    mouth: speakMouth('line', t, speaking && scId === 'avatar_recap', frame),
+    brow: -0.3,
+    look: Math.sin(t * 1.4) * 0.25,
+    armL: constableRun ? stride * 0.55 : -0.25 + Math.sin(t * 5.2) * 0.12,
+    armR: constableRun ? -stride * 0.55 : 0.72 + Math.sin(t * 5.2) * 0.18,
+    legL: constableRun ? -stride * 0.5 : 0.04,
+    legR: constableRun ? stride * 0.5 : -0.04,
+    propR: scId === 'avatar_recap' ? 'paper' : 'lamp',
+    lean: constableRun ? 0.12 : 0.03,
+    bodyY: constableRun ? Math.abs(stride) * 7 : 0,
+    headRot: Math.sin(t * 2.1) * 0.05,
+  };
+
+  const sStride = Math.sin(t * 9.0 + 1.2);
+  const suspectSpec: CharSpec = {
+    coat: '#241d1a',
+    trousers: '#1a1613',
+    accent: '#6d5a44',
+    hat: 'top',
+    hatCol: '#0c0c0e',
+    outfit: 'greatcoat',
+    scarf: '#5a1d22',
+    mustache: true,
+    headShape: 'bean',
+    bodyShape: 'bean',
+    eyes: blinkEyes('ring', frame, 29),
+    mouth: 'smirk',
+    brow: -0.45,
+    look: -0.4,
+    armL: -0.35 + Math.sin(t * 3.8) * 0.15,
+    armR: 0.35 - Math.sin(t * 3.8) * 0.15,
+    legL: scId !== 'avatar_recap' ? -sStride * 0.5 : 0,
+    legR: scId !== 'avatar_recap' ? sStride * 0.5 : 0,
+    lean: -0.08,
+    headRot: Math.sin(t * 1.9 + 1) * 0.06,
+    sweat: true,
+  };
+
+  const driverVictorianSpec: CharSpec = {
+    coat: '#20242c',
+    trousers: '#181b21',
+    accent: '#6b4a2f',
+    hat: 'bowler',
+    hatCol: '#14161b',
+    outfit: 'gent',
+    mustache: true,
+    headShape: 'bean',
+    bodyShape: 'bean',
+    eyes: blinkEyes('half', frame, 7),
+    mouth: 'line',
+    brow: -0.15,
+    look: 0.2,
+    armL: -0.2,
+    armR: 0.5 + Math.sin(t * 3.2) * 0.25,
+    legL: 0,
+    legR: 0,
+    propR: 'whip',
+    lean: 0.05,
+    headRot: Math.sin(t * 1.3) * 0.05,
+  };
+
+  const coronerSpec: CharSpec = {
+    coat: '#141720',
+    trousers: '#141720',
+    accent: '#e8edf5',
+    outfit: 'frock',
+    robe: true,
+    collar: true,
+    hairStyle: 'swept',
+    hairCol: '#8a8f99',
+    glasses: true,
+    headShape: 'egg',
+    bodyShape: 'stout',
+    eyes: blinkEyes('dot', frame, 43),
+    mouth: speakMouth('line', t, speaking && scId === 'avatar_recap', frame),
+    brow: -0.22,
+    look: Math.sin(t * 1.2) * 0.2,
+    armL: -0.22,
+    armR: 0.65 + Math.sin(t * 4.2) * 0.28,
+    legL: 0,
+    legR: 0,
+    propR: 'gavel',
+    headRot: Math.sin(t * 1.5) * 0.04,
+  };
+
   const weave = scId === 'cpp_chase' ? Math.sin(u * Math.PI * 2.5) * 2.85 : 0;
   const pitDone = scId === 'cpp_pit' ? smooth(clamp((u - 0.37) / 0.45)) : 0;
   const pitSparkU = scId === 'cpp_pit' ? (u >= 0.35 && u <= 0.62 ? (u - 0.35) / 0.27 : 0) : 0;
@@ -400,7 +676,7 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
   return (
     <>
       <color attach="background" args={[scId === 'avatar_recap' ? '#202838' : '#1b2c4e']} />
-      <fog attach="fog" args={[scId === 'avatar_recap' ? '#202838' : '#2a3b5c', 26, 78]} />
+      <fog attach="fog" args={[scId === 'avatar_recap' ? '#202838' : '#2a3b5c', victorian ? 14 : 26, victorian ? 62 : 78]} />
       <hemisphereLight args={['#a9c6f0', '#2b382c', scId === 'avatar_recap' ? 0.95 : 0.88]} />
       <directionalLight position={[14, 18, -10]} intensity={scId === 'avatar_recap' ? 1.45 : 1.05} color="#ffebc9" />
       <pointLight position={[0, 4.2, -2.0]} intensity={isChase || scId === 'avatar_stop' ? 20 : 8} distance={26} color={redCol} />
@@ -420,14 +696,14 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 14]}>
         <planeGeometry args={[140, 140]} />
         <meshStandardMaterial
-          map={scId === 'avatar_recap' ? marbleMap : grassMap}
+          map={scId === 'avatar_recap' ? marbleMap : victorian ? cobbleMap : grassMap}
           color={scId === 'avatar_recap' ? '#524b42' : '#ffffff'}
-          roughness={scId === 'avatar_recap' ? 0.42 : 0.92}
+          roughness={scId === 'avatar_recap' ? 0.42 : victorian ? 0.6 : 0.92}
         />
       </mesh>
 
       {/* Highway / Painted wet asphalt road + gravel shoulders + wooden guardrail + trees + signs */}
-      {scId !== 'avatar_recap' && (
+      {scId !== 'avatar_recap' && !victorian && (
         <>
           {/* Sandy gravel shoulder borders */}
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 16]}>
@@ -505,8 +781,27 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
         </>
       )}
 
+      {/* Victorian London: brick terraces, gas lamps, cobbles (1888 case) */}
+      {scId !== 'avatar_recap' && victorian && (
+        <VictorianStreet scroll={scId === 'cpp_chase' ? t * 18 : scId === 'cpp_pit' ? t * 8 * (1 - pitDone) : t * 1.5} />
+      )}
+
       {/* SCENE 2: Traffic Stop Refusal — lively walking deputy + fleeing driver */}
-      {scId === 'avatar_stop' && (
+      {scId === 'avatar_stop' && (victorian ? (
+        <>
+          <GasLamp pos={[-6.4, 0, 2.2]} />
+          <LockedActor
+            pos={[-2.9, 0, lerp(-1.8, 0.7, smooth(clamp(u / 0.36)))]}
+            spec={constableSpec}
+            frame={frame}
+            scale={0.92}
+            night
+          />
+          {u < 0.38 && (
+            <LockedActor pos={[2.7, 0, 4.9]} spec={suspectSpec} frame={frame} scale={0.86} night />
+          )}
+        </>
+      ) : (
         <>
           <Car3D pos={[-1.4, 0, -2.0]} rotY={0.1} color="#1f2c42" police siren={siren} />
           <Car3D pos={[1.35 + bolt * 0.5, 0, 5.2 + bolt * 22]} rotY={bolt * 0.08} color="#c2cbd9" brake={u < 0.36} />
@@ -521,20 +816,31 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
             <LockedActor pos={[2.7, 0, 4.9]} spec={driverSpec} frame={frame} scale={0.86} night />
           )}
         </>
-      )}
+      ))}
 
       {/* SCENE 3: High-Speed Night Chase (Style 2 cars + speed lines + oncoming traffic!) */}
-      {scId === 'cpp_chase' && (
+      {scId === 'cpp_chase' && (victorian ? (
+        <>
+          <HansomCab pos={[weave * 0.4, 0, 7.2]} spin={-t * 9} gallop={t * 10} driver={driverVictorianSpec} frame={frame} />
+          <LockedActor pos={[-2.6, 0, 0.5]} spec={constableSpec} frame={frame} scale={0.9} night />
+        </>
+      ) : (
         <>
           <Car3D pos={[weave, 0, 9.2]} rotY={Math.cos(u * Math.PI * 2.5) * 0.16} color="#c2cbd9" />
           <Car3D pos={[weave * 0.68, 0, -0.4]} rotY={Math.cos(u * Math.PI * 2.5) * 0.08} color="#1f2c42" police siren={siren} />
           <Car3D pos={[-2.6, 0, -6.2]} color="#1f2c42" police siren={-siren} />
           <Car3D pos={[-3.6, 0, 24 - ((t * 24) % 44)]} rotY={Math.PI} color="#46586e" />
         </>
-      )}
+      ))}
 
       {/* SCENE 4: Push-bumper PIT maneuver + spark burst + spinout */}
-      {scId === 'cpp_pit' && (
+      {scId === 'cpp_pit' && (victorian ? (
+        <>
+          <HansomCab pos={[lerp(0.4, 2.2, pitDone), 0, 7.2]} spin={-t * 9 * (1 - pitDone)} gallop={t * 10 * (1 - pitDone)} driver={driverVictorianSpec} frame={frame} />
+          <LockedActor pos={[lerp(3.4, 1.8, pitDone), 0, lerp(-2.5, 2.6, pitDone)]} spec={suspectSpec} frame={frame} scale={0.86} night />
+          <LockedActor pos={[-1.2, 0, 3.2]} spec={constableSpec} frame={frame} scale={0.9} night />
+        </>
+      ) : (
         <>
           <Car3D
             pos={[lerp(0.8, 4.3, pitDone), 0, lerp(5.4, 7.6, pitDone)]}
@@ -563,7 +869,7 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
             <LockedActor pos={[-1.9, 0, 2.6]} spec={deputySpec} frame={frame} scale={0.82} night />
           )}
         </>
-      )}
+      ))}
 
       {/* SCENE 6: Rich Supreme Court / Case Briefing hall (marble pillars, velvet curtain, walnut bench, Justice Scalia clearly visible!) */}
       {scId === 'avatar_recap' && (
@@ -600,9 +906,9 @@ const Scene3D: React.FC<{ t: number; frame: number; scId: string; u: number; spe
             <meshStandardMaterial color="#d4af37" roughness={0.3} metalness={0.75} />
           </mesh>
           {/* Judge dais so Justice Scalia's full robe, collar, glasses, & gavel sit clearly above the bench! */}
-          <LockedActor pos={[-2.55, 0, 0.82]} spec={deputySpec} frame={frame} scale={0.95} night={false} />
-          <LockedActor pos={[0, 0.72, 2.85]} spec={scaliaSpec} frame={frame} scale={1.02} night={false} />
-          <LockedActor pos={[2.55, 0, 0.82]} spec={driverSpec} frame={frame} scale={0.93} night={false} />
+          <LockedActor pos={[-2.55, 0, 0.82]} spec={victorian ? constableSpec : deputySpec} frame={frame} scale={0.95} night={false} />
+          <LockedActor pos={[0, 0.72, 2.85]} spec={victorian ? coronerSpec : scaliaSpec} frame={frame} scale={1.02} night={false} />
+          <LockedActor pos={[2.55, 0, 0.82]} spec={victorian ? suspectSpec : driverSpec} frame={frame} scale={0.93} night={false} />
         </>
       )}
     </>

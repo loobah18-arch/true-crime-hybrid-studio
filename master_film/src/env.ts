@@ -184,6 +184,67 @@ export const marbleTex = () =>
     [1, 1],
   );
 
+// Painted wet Victorian cobblestones (granite setts, puddle sheen) for 1888 London streets
+export const cobbleTex = () =>
+  ct(
+    'cobble',
+    512,
+    512,
+    (g, r) => {
+      g.fillStyle = '#1f2229';
+      g.fillRect(0, 0, 512, 512);
+      const s = 32;
+      for (let row = 0; row < 18; row++) {
+        const off = (row % 2) * (s / 2);
+        for (let col = -1; col < 18; col++) {
+          const x = col * s + off, y = row * s;
+          const v = Math.floor(r() * 24);
+          g.fillStyle = `rgb(${34 + v},${37 + v},${45 + v})`;
+          g.fillRect(x + 2, y + 2, s - 4, s - 4);
+          g.fillStyle = `rgba(150,170,205,${0.04 + r() * 0.07})`;
+          g.fillRect(x + 4, y + 3, s - 8, 6);
+        }
+      }
+      for (let i = 0; i < 16; i++) {
+        const x = r() * 512, y = r() * 512, rad = 18 + r() * 55;
+        const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+        gr.addColorStop(0, 'rgba(105,125,165,0.28)');
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+      }
+    },
+    [16, 16],
+  );
+
+// Soot-stained Victorian brick terrace wall (dark red-brown, mortar, grime)
+export const brickTex = () =>
+  ct(
+    'brick',
+    512,
+    512,
+    (g, r) => {
+      g.fillStyle = '#2e2320';
+      g.fillRect(0, 0, 512, 512);
+      const bw = 62, bh = 25;
+      for (let row = 0; row < 21; row++) {
+        const off = (row % 2) * (bw / 2);
+        for (let col = -1; col < 9; col++) {
+          const v = Math.floor(r() * 22);
+          g.fillStyle = `rgb(${82 + v},${46 + v * 0.6},${36 + v * 0.5})`;
+          g.fillRect(col * bw + off + 2, row * bh + 2, bw - 4, bh - 4);
+        }
+      }
+      const gr = g.createLinearGradient(0, 0, 0, 512);
+      gr.addColorStop(0, 'rgba(8,7,6,0.55)');
+      gr.addColorStop(0.55, 'rgba(8,7,6,0.12)');
+      gr.addColorStop(1, 'rgba(8,7,6,0.42)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 512, 512);
+    },
+    [6, 4],
+  );
+
 // Painted green highway sign texture ("GA HWY 16 · SPEED 55")
 export const hwySignTex = (line1: string, line2: string) =>
   ct(`sign_${line1}_${line2}`, 512, 256, (g) => {

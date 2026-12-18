@@ -88,6 +88,7 @@ def main():
 
     kokoro = ensure_kokoro()
     voice_name = story.get("voice", "am_michael")
+    victorian = story.get("setting") == "victorian"
     rng = np.random.default_rng(7)
 
     voice_chunks = []
@@ -144,7 +145,7 @@ def main():
             if p + len(clip) < len(fx):
                 fx[p : p + len(clip)] += clip
 
-        if sm["id"] in ("avatar_stop", "cpp_chase", "cpp_pit"):
+        if not victorian and sm["id"] in ("avatar_stop", "cpp_chase", "cpp_pit"):
             fade = np.minimum(st / 0.7, 1.0) * np.minimum((sm["duration"] - st) / 0.7, 1.0)
             wail = 680.0 + 210.0 * np.sin(2 * np.pi * 0.44 * st)
             fx[i0:i1] += 0.028 * fade * np.sin(2 * np.pi * np.cumsum(wail) / MIX_SR)
@@ -198,6 +199,7 @@ def main():
     timeline = {
         "title": story["title"],
         "case_tag": story["case_tag"],
+        "setting": story.get("setting", "modern"),
         "fps": story["fps"],
         "width": story["width"],
         "height": story["height"],
