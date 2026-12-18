@@ -29,6 +29,7 @@ carries the audio; add blurring before publishing footage of real people.
 """
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -91,6 +92,12 @@ def yt_dlp(args):
     exe = shutil.which("yt-dlp")
     if not exe:
         raise SystemExit("yt-dlp not found - install it with: pip install yt-dlp")
+    cookies = os.environ.get("YOUTUBE_COOKIES")
+    if cookies:
+        # YouTube bot-checks datacenter IPs; a cookies secret lifts that
+        cf = Path(os.environ.get("TMPDIR") or "/tmp") / "yt-cookies.txt"
+        cf.write_text(cookies)
+        args = ["--cookies", str(cf), *args]
     subprocess.run([exe, *args], check=True)
 
 

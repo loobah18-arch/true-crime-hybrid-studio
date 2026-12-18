@@ -41,6 +41,8 @@ jobs:
           name: tulsa-audio
           path: build/
       - name: Cut real footage scenes
+        env:
+          YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
         run: python footage/render_footage.py .
       - name: Upload footage segments
         uses: actions/upload-artifact@v4
